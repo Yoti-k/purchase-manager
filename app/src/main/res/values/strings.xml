@@ -1,3 +1,19 @@
 <resources>
     <string name="app_name">Диспетчер закупок</string>
+    <string name="navigation_home">Главная</string>
+    <string name="navigation_products">Товары</string>
+    <string name="navigation_purchases">Закупки</string>
+    <string name="navigation_suppliers">Поставщики</string>
+    <string name="navigation_profile">Профиль</string>
+    <string name="home_title">Диспетчер закупок</string>
+    <string name="home_description">Главный экран приложения. Здесь появится сводка по товарам, закупкам и остаткам.</string>
+    <string name="products_title">Товары</string>
+    <string name="products_description">Каталог товаров, карточки, цены и складские остатки.</string>
+    <string name="purchases_title">Закупки</string>
+    <string name="purchases_description">История закупок и оформление новых поступлений.</string>
+    <string name="suppliers_title">Поставщики</string>
+    <string name="suppliers_description">Справочник поставщиков и контактная информация.</string>
+    <string name="profile_title">Профиль</string>
+    <string name="profile_description">Настройки приложения и информация о пользователе.</string>
+    <string name="placeholder_status">Экран-заглушка. Функциональность будет добавлена в следующих лабораторных.</string>
 </resources>

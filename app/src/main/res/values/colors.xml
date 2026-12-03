@@ -2,4 +2,13 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="color_primary">#2457C5</color>
+    <color name="color_primary_dark">#183B8A</color>
+    <color name="color_accent">#4D7FE3</color>
+    <color name="screen_background">#F7F8FC</color>
+    <color name="navigation_background">#FFFFFF</color>
+    <color name="text_primary">#182230</color>
+    <color name="text_secondary">#667085</color>
+    <color name="navigation_selected">#2457C5</color>
+    <color name="navigation_unselected">#7B8494</color>
 </resources>
