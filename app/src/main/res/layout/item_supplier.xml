@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_margin="8dp"
+    android:background="@android:drawable/dialog_holo_light_frame">
+
+    <TextView
+        android:id="@+id/supplier_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Название поставщика"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/supplier_phone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Телефон" />
+
+    <TextView
+        android:id="@+id/supplier_address"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Адрес" />
+
+    <TextView
+        android:id="@+id/supplier_email"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Email" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:layout_marginTop="8dp">
+
+        <Button
+            android:id="@+id/edit_supplier_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Изменить" />
+
+        <Button
+            android:id="@+id/delete_supplier_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Удалить" />
+
+    </LinearLayout>
+
+</LinearLayout>

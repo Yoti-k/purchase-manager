@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_marginBottom="10dp"
+    android:background="@android:drawable/dialog_holo_light_frame">
+
+    <TextView
+        android:id="@+id/purchase_product"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Товар"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/purchase_supplier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Поставщик"
+        android:textSize="16sp"
+        android:layout_marginTop="6dp" />
+
+    <TextView
+        android:id="@+id/purchase_quantity"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Количество: 0" />
+
+    <TextView
+        android:id="@+id/purchase_total_price"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Стоимость: 0 руб."
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/purchase_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Дата: 01.01.2026" />
+
+    <TextView
+        android:id="@+id/purchase_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Статус: В обработке"
+        android:layout_marginBottom="10dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/edit_purchase_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Изменить" />
+
+        <Button
+            android:id="@+id/delete_purchase_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Удалить" />
+
+    </LinearLayout>
+
+</LinearLayout>
