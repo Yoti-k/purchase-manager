@@ -1,4 +1,3 @@
-
 package ru.yoti.purchasemanager.ui.purchases
 
 import android.app.AlertDialog
@@ -21,225 +20,99 @@ import ru.yoti.purchasemanager.data.local.database.AppDatabase
 import ru.yoti.purchasemanager.data.local.entity.Purchase
 
 class PurchasesFragment : Fragment() {
-
     private lateinit var adapter: PurchaseAdapter
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return inflater.inflate(R.layout.fragment_purchases, container, false)
-    }
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        inflater.inflate(R.layout.fragment_purchases, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        val recyclerView = view.findViewById<RecyclerView>(
-            R.id.purchases_recycler_view
-        )
-
-        adapter = PurchaseAdapter(
-            onEditClick = { purchase ->
-                showPurchaseDialog(purchase)
-            },
-            onDeleteClick = { purchase ->
-                showDeleteDialog(purchase)
-            }
-        )
-
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        recyclerView.adapter = adapter
-
-        view.findViewById<Button>(R.id.add_purchase_button)
-            .setOnClickListener {
-                showPurchaseDialog()
-            }
-
+        adapter = PurchaseAdapter({ showPurchaseDialog(it) }, { showDeleteDialog(it) })
+        view.findViewById<RecyclerView>(R.id.purchases_recycler_view).apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            adapter = this@PurchasesFragment.adapter
+        }
+        view.findViewById<Button>(R.id.add_purchase_button).setOnClickListener { showPurchaseDialog() }
         loadPurchases()
+    }
+
+    private fun showPurchaseDialog(purchase: Purchase? = null) {
+        val form = layoutInflater.inflate(R.layout.dialog_add_purchase, null)
+        fun field(id: Int) = form.findViewById<EditText>(id)
+        field(R.id.edit_purchase_product).setText(purchase?.productName.orEmpty())
+        field(R.id.edit_purchase_supplier).setText(purchase?.supplierName.orEmpty())
+        field(R.id.edit_purchase_date).setText(purchase?.date.orEmpty())
+        field(R.id.edit_purchase_quantity).setText(purchase?.quantity?.toString().orEmpty())
+        field(R.id.edit_purchase_unit_price).setText(purchase?.unitPrice?.toString().orEmpty())
+        field(R.id.edit_purchase_total_price).setText(purchase?.totalPrice?.toString().orEmpty())
+        field(R.id.edit_purchase_invoice_number).setText(purchase?.invoiceNumber.orEmpty())
+        field(R.id.edit_purchase_delivery_date).setText(purchase?.deliveryDate.orEmpty())
+        field(R.id.edit_purchase_status).setText(purchase?.status.orEmpty())
+
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle(if (purchase == null) "Новая закупка" else "Редактирование закупки")
+            .setView(form).setNegativeButton("Отмена", null).setPositiveButton("Сохранить", null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val product = field(R.id.edit_purchase_product).text.toString().trim()
+                val supplier = field(R.id.edit_purchase_supplier).text.toString().trim()
+                val date = field(R.id.edit_purchase_date).text.toString().trim()
+                val quantity = field(R.id.edit_purchase_quantity).text.toString().toIntOrNull()
+                val unitPrice = field(R.id.edit_purchase_unit_price).text.toString().trim().replace(',', '.').toDoubleOrNull()
+                val total = field(R.id.edit_purchase_total_price).text.toString().trim().replace(',', '.').toDoubleOrNull()
+                if (product.isBlank() || supplier.isBlank() || date.isBlank()) {
+                    Toast.makeText(requireContext(), "Заполните товар, поставщика и дату", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (quantity == null || quantity <= 0 || unitPrice == null || unitPrice < 0 || total == null || total < 0) {
+                    Toast.makeText(requireContext(), "Проверьте количество и цены", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                val value = Purchase(
+                    id = purchase?.id ?: 0,
+                    productName = product,
+                    supplierName = supplier,
+                    date = date,
+                    quantity = quantity,
+                    unitPrice = unitPrice,
+                    totalPrice = total,
+                    invoiceNumber = field(R.id.edit_purchase_invoice_number).text.toString().trim(),
+                    deliveryDate = field(R.id.edit_purchase_delivery_date).text.toString().trim(),
+                    status = field(R.id.edit_purchase_status).text.toString().trim()
+                )
+                savePurchase(value, purchase != null)
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+    }
+
+    private fun savePurchase(value: Purchase, editing: Boolean) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                val dao = AppDatabase.getDatabase(requireContext()).purchaseDao()
+                if (editing) dao.updatePurchase(value) else dao.insertPurchase(value)
+            }
+            Toast.makeText(requireContext(), if (editing) "Закупка обновлена" else "Закупка добавлена", Toast.LENGTH_SHORT).show()
+            loadPurchases()
+        }
     }
 
     private fun loadPurchases() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val purchases = withContext(Dispatchers.IO) {
-                AppDatabase.getDatabase(requireContext())
-                    .purchaseDao()
-                    .getAllPurchases()
-            }
-
-            adapter.updatePurchases(purchases)
+            val values = withContext(Dispatchers.IO) { AppDatabase.getDatabase(requireContext()).purchaseDao().getAllPurchases() }
+            adapter.updatePurchases(values)
         }
     }
 
-    private fun showPurchaseDialog(purchase: Purchase? = null) {
-        val dialogView = layoutInflater.inflate(
-            R.layout.dialog_add_purchase,
-            null
-        )
-
-        val productInput = dialogView.findViewById<EditText>(
-            R.id.edit_purchase_product
-        )
-
-        val supplierInput = dialogView.findViewById<EditText>(
-            R.id.edit_purchase_supplier
-        )
-
-        val quantityInput = dialogView.findViewById<EditText>(
-            R.id.edit_purchase_quantity
-        )
-
-        val priceInput = dialogView.findViewById<EditText>(
-            R.id.edit_purchase_total_price
-        )
-
-        val dateInput = dialogView.findViewById<EditText>(
-            R.id.edit_purchase_date
-        )
-
-        val statusInput = dialogView.findViewById<EditText>(
-            R.id.edit_purchase_status
-        )
-
-        if (purchase != null) {
-            productInput.setText(purchase.productName)
-            supplierInput.setText(purchase.supplierName)
-            quantityInput.setText(purchase.quantity.toString())
-            priceInput.setText(purchase.totalPrice.toString())
-            dateInput.setText(purchase.date)
-            statusInput.setText(purchase.status)
-        }
-
-        val dialog = AlertDialog.Builder(requireContext())
-            .setTitle(
-                if (purchase == null) "Новая закупка"
-                else "Редактирование закупки"
-            )
-            .setView(dialogView)
-            .setNegativeButton("Отмена", null)
-            .setPositiveButton(
-                if (purchase == null) "Добавить" else "Сохранить",
-                null
-            )
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener {
-
-                    val product = productInput.text.toString().trim()
-                    val supplier = supplierInput.text.toString().trim()
-                    val quantity = quantityInput.text.toString().toIntOrNull()
-                    val price = priceInput.text.toString().toDoubleOrNull()
-                    val date = dateInput.text.toString().trim()
-                    val status = statusInput.text.toString().trim()
-
-                    if (product.isEmpty() || supplier.isEmpty()) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Укажи товар и поставщика",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        return@setOnClickListener
-                    }
-
-                    if (quantity == null || quantity <= 0) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Количество должно быть больше нуля",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        return@setOnClickListener
-                    }
-
-                    if (price == null || price < 0) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Укажи корректную стоимость",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        return@setOnClickListener
-                    }
-
-                    if (date.isEmpty() || status.isEmpty()) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Заполни дату и статус",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        return@setOnClickListener
-                    }
-
-                    val newPurchase = Purchase(
-                        id = purchase?.id ?: 0,
-                        productName = product,
-                        supplierName = supplier,
-                        quantity = quantity,
-                        totalPrice = price,
-                        date = date,
-                        status = status
-                    )
-
-                    savePurchase(newPurchase, purchase != null)
-                    dialog.dismiss()
+    private fun showDeleteDialog(value: Purchase) {
+        AlertDialog.Builder(requireContext()).setTitle("Удаление закупки")
+            .setMessage("Удалить закупку товара «${value.productName}»?")
+            .setNegativeButton("Отмена", null).setPositiveButton("Удалить") { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { AppDatabase.getDatabase(requireContext()).purchaseDao().deletePurchase(value) }
+                    loadPurchases()
                 }
-        }
-
-        dialog.show()
-    }
-
-    private fun savePurchase(purchase: Purchase, isEditing: Boolean) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                val dao = AppDatabase.getDatabase(requireContext())
-                    .purchaseDao()
-
-                if (isEditing) {
-                    dao.updatePurchase(purchase)
-                } else {
-                    dao.insertPurchase(purchase)
-                }
-            }
-
-            Toast.makeText(
-                requireContext(),
-                if (isEditing) "Закупка обновлена"
-                else "Закупка добавлена",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            loadPurchases()
-        }
-    }
-
-    private fun showDeleteDialog(purchase: Purchase) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Удаление закупки")
-            .setMessage(
-                "Удалить закупку товара «${purchase.productName}»?"
-            )
-            .setNegativeButton("Отмена", null)
-            .setPositiveButton("Удалить") { _, _ ->
-                deletePurchase(purchase)
-            }
-            .show()
-    }
-
-    private fun deletePurchase(purchase: Purchase) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                AppDatabase.getDatabase(requireContext())
-                    .purchaseDao()
-                    .deletePurchase(purchase)
-            }
-
-            Toast.makeText(
-                requireContext(),
-                "Закупка удалена",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            loadPurchases()
-        }
+            }.show()
     }
 }

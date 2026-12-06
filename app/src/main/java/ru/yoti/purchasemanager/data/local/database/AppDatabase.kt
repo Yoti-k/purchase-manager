@@ -16,17 +16,11 @@ import ru.yoti.purchasemanager.data.local.entity.Supplier
 import ru.yoti.purchasemanager.data.local.entity.Warehouse
 
 @Database(
-    entities = [
-        Product::class,
-        Supplier::class,
-        Purchase::class,
-        Warehouse::class
-    ],
-    version = 2,
+    entities = [Product::class, Supplier::class, Purchase::class, Warehouse::class],
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
-
     abstract fun productDao(): ProductDao
     abstract fun supplierDao(): SupplierDao
     abstract fun purchaseDao(): PurchaseDao
@@ -51,6 +45,25 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE products ADD COLUMN article TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE products ADD COLUMN barcode TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE products ADD COLUMN manufacturer TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE products ADD COLUMN description TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE products ADD COLUMN expirationDate TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE products ADD COLUMN photoPath TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE products ADD COLUMN minStock INTEGER NOT NULL DEFAULT 0")
+
+                database.execSQL("ALTER TABLE suppliers ADD COLUMN inn TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE suppliers ADD COLUMN rating REAL NOT NULL DEFAULT 0")
+
+                database.execSQL("ALTER TABLE purchases ADD COLUMN unitPrice REAL NOT NULL DEFAULT 0")
+                database.execSQL("ALTER TABLE purchases ADD COLUMN invoiceNumber TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE purchases ADD COLUMN deliveryDate TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -58,9 +71,8 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "purchase_database"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
-
                 INSTANCE = instance
                 instance
             }

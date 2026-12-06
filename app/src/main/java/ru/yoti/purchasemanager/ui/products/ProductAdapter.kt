@@ -1,4 +1,3 @@
-
 package ru.yoti.purchasemanager.ui.products
 
 import android.view.LayoutInflater
@@ -14,66 +13,27 @@ class ProductAdapter(
     private val onEditClick: (Product) -> Unit,
     private val onDeleteClick: (Product) -> Unit
 ) : RecyclerView.Adapter<ProductAdapter.ProductViewHolder>() {
-
     private var products = listOf<Product>()
+    fun updateProducts(newProducts: List<Product>) { products = newProducts; notifyDataSetChanged() }
 
-    // Обновляем список товаров
-    fun updateProducts(newProducts: List<Product>) {
-        products = newProducts
-        notifyDataSetChanged()
-    }
-
-    // Создаём карточку товара
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): ProductViewHolder {
-
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_product, parent, false)
-
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_product, parent, false)
         return ProductViewHolder(view)
     }
 
-    // Заполняем карточку данными
-    override fun onBindViewHolder(
-        holder: ProductViewHolder,
-        position: Int
-    ) {
-
-        val product = products[position]
-
-        holder.name.text = product.name
-        holder.category.text = product.category
-        holder.quantity.text = "Количество: ${product.quantity}"
-        holder.price.text = "Цена: ${product.price} руб."
-
-        // Обработка нажатия на изменение
-        holder.editButton.setOnClickListener {
-            onEditClick(product)
-        }
-
-        // Обработка нажатия на удаление
-        holder.deleteButton.setOnClickListener {
-            onDeleteClick(product)
-        }
+    override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
+        val p = products[position]
+        holder.name.text = p.name
+        holder.details.text = "Артикул: ${p.article.ifBlank { "—" }} | ШК: ${p.barcode.ifBlank { "—" }}\nКатегория: ${p.category}\nПроизводитель: ${p.manufacturer.ifBlank { "—" }}\nОписание: ${p.description.ifBlank { "—" }}\nЦена: ${p.price} руб. | Количество: ${p.quantity}\nСрок годности: ${p.expirationDate.ifBlank { "—" }}\nФото: ${p.photoPath.ifBlank { "не указано" }}\nМинимальный остаток: ${p.minStock}"
+        holder.edit.setOnClickListener { onEditClick(p) }
+        holder.delete.setOnClickListener { onDeleteClick(p) }
     }
+    override fun getItemCount() = products.size
 
-    // Количество товаров
-    override fun getItemCount(): Int {
-        return products.size
-    }
-
-    // Хранит элементы карточки
-    class ProductViewHolder(itemView: View) :
-        RecyclerView.ViewHolder(itemView) {
-
-        val name: TextView = itemView.findViewById(R.id.product_name)
-        val category: TextView = itemView.findViewById(R.id.product_category)
-        val quantity: TextView = itemView.findViewById(R.id.product_quantity)
-        val price: TextView = itemView.findViewById(R.id.product_price)
-
-        val editButton: Button = itemView.findViewById(R.id.edit_product_button)
-        val deleteButton: Button = itemView.findViewById(R.id.delete_product_button)
+    class ProductViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val name: TextView = view.findViewById(R.id.product_name)
+        val details: TextView = view.findViewById(R.id.product_details)
+        val edit: Button = view.findViewById(R.id.edit_product_button)
+        val delete: Button = view.findViewById(R.id.delete_product_button)
     }
 }

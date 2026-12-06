@@ -1,4 +1,3 @@
-
 package ru.yoti.purchasemanager.ui.suppliers
 
 import android.view.LayoutInflater
@@ -14,58 +13,25 @@ class SupplierAdapter(
     private val onEditClick: (Supplier) -> Unit,
     private val onDeleteClick: (Supplier) -> Unit
 ) : RecyclerView.Adapter<SupplierAdapter.SupplierViewHolder>() {
+    private var suppliers = emptyList<Supplier>()
+    fun updateSuppliers(values: List<Supplier>) { suppliers = values; notifyDataSetChanged() }
 
-    private var suppliers: List<Supplier> = emptyList()
-
-    fun updateSuppliers(newSuppliers: List<Supplier>) {
-        suppliers = newSuppliers
-        notifyDataSetChanged()
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SupplierViewHolder {
+        return SupplierViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_supplier, parent, false))
     }
-
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): SupplierViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_supplier, parent, false)
-
-        return SupplierViewHolder(view)
+    override fun onBindViewHolder(holder: SupplierViewHolder, position: Int) {
+        val s = suppliers[position]
+        holder.name.text = s.name
+        holder.details.text = "ИНН: ${s.inn.ifBlank { "—" }}\nТелефон: ${s.phone}\nEmail: ${s.email}\nАдрес: ${s.address}\nРейтинг: ${s.rating} / 5"
+        holder.edit.setOnClickListener { onEditClick(s) }
+        holder.delete.setOnClickListener { onDeleteClick(s) }
     }
+    override fun getItemCount() = suppliers.size
 
-    override fun onBindViewHolder(
-        holder: SupplierViewHolder,
-        position: Int
-    ) {
-        val supplier = suppliers[position]
-
-        holder.name.text = supplier.name
-        holder.phone.text = "Телефон: ${supplier.phone}"
-        holder.address.text = "Адрес: ${supplier.address}"
-        holder.email.text = "Email: ${supplier.email}"
-
-        holder.editButton.setOnClickListener {
-            onEditClick(supplier)
-        }
-
-        holder.deleteButton.setOnClickListener {
-            onDeleteClick(supplier)
-        }
-    }
-
-    override fun getItemCount(): Int = suppliers.size
-
-    class SupplierViewHolder(itemView: View) :
-        RecyclerView.ViewHolder(itemView) {
-
-        val name: TextView = itemView.findViewById(R.id.supplier_name)
-        val phone: TextView = itemView.findViewById(R.id.supplier_phone)
-        val address: TextView = itemView.findViewById(R.id.supplier_address)
-        val email: TextView = itemView.findViewById(R.id.supplier_email)
-
-        val editButton: Button =
-            itemView.findViewById(R.id.edit_supplier_button)
-
-        val deleteButton: Button =
-            itemView.findViewById(R.id.delete_supplier_button)
+    class SupplierViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val name: TextView = view.findViewById(R.id.supplier_name)
+        val details: TextView = view.findViewById(R.id.supplier_details)
+        val edit: Button = view.findViewById(R.id.edit_supplier_button)
+        val delete: Button = view.findViewById(R.id.delete_supplier_button)
     }
 }

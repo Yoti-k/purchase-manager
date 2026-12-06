@@ -13,56 +13,25 @@ class PurchaseAdapter(
     private val onEditClick: (Purchase) -> Unit,
     private val onDeleteClick: (Purchase) -> Unit
 ) : RecyclerView.Adapter<PurchaseAdapter.PurchaseViewHolder>() {
-
-    private var purchases = listOf<Purchase>()
-
-    fun updatePurchases(newPurchases: List<Purchase>) {
-        purchases = newPurchases
-        notifyDataSetChanged()
-    }
+    private var purchases = emptyList<Purchase>()
+    fun updatePurchases(values: List<Purchase>) { purchases = values; notifyDataSetChanged() }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PurchaseViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_purchase, parent, false)
-
-        return PurchaseViewHolder(view)
+        return PurchaseViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_purchase, parent, false))
     }
-
     override fun onBindViewHolder(holder: PurchaseViewHolder, position: Int) {
-        holder.bind(purchases[position])
+        val p = purchases[position]
+        holder.product.text = "Товар: ${p.productName}"
+        holder.details.text = "Поставщик: ${p.supplierName}\nДата закупки: ${p.date}\nКоличество: ${p.quantity}\nЦена за единицу: ${p.unitPrice} руб.\nОбщая сумма: ${p.totalPrice} руб.\nНомер счёта: ${p.invoiceNumber.ifBlank { "—" }}\nДата поставки: ${p.deliveryDate.ifBlank { "—" }}\nСтатус: ${p.status.ifBlank { "—" }}"
+        holder.edit.setOnClickListener { onEditClick(p) }
+        holder.delete.setOnClickListener { onDeleteClick(p) }
     }
+    override fun getItemCount() = purchases.size
 
-    override fun getItemCount(): Int {
-        return purchases.size
-    }
-
-    inner class PurchaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-
-        private val product: TextView = itemView.findViewById(R.id.purchase_product)
-        private val supplier: TextView = itemView.findViewById(R.id.purchase_supplier)
-        private val quantity: TextView = itemView.findViewById(R.id.purchase_quantity)
-        private val totalPrice: TextView = itemView.findViewById(R.id.purchase_total_price)
-        private val date: TextView = itemView.findViewById(R.id.purchase_date)
-        private val status: TextView = itemView.findViewById(R.id.purchase_status)
-
-        private val editButton: Button = itemView.findViewById(R.id.edit_purchase_button)
-        private val deleteButton: Button = itemView.findViewById(R.id.delete_purchase_button)
-
-        fun bind(purchase: Purchase) {
-            product.text = "Товар: ${purchase.productName}"
-            supplier.text = "Поставщик: ${purchase.supplierName}"
-            quantity.text = "Количество: ${purchase.quantity}"
-            totalPrice.text = "Стоимость: ${purchase.totalPrice} руб."
-            date.text = "Дата: ${purchase.date}"
-            status.text = "Статус: ${purchase.status}"
-
-            editButton.setOnClickListener {
-                onEditClick(purchase)
-            }
-
-            deleteButton.setOnClickListener {
-                onDeleteClick(purchase)
-            }
-        }
+    class PurchaseViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val product: TextView = view.findViewById(R.id.purchase_product)
+        val details: TextView = view.findViewById(R.id.purchase_details)
+        val edit: Button = view.findViewById(R.id.edit_purchase_button)
+        val delete: Button = view.findViewById(R.id.delete_purchase_button)
     }
 }

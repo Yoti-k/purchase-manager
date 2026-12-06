@@ -5,19 +5,15 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "purchases")
 data class Purchase(
-
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
-
     val productName: String,
-
     val supplierName: String,
-
-    val quantity: Int,
-
-    val totalPrice: Double,
-
     val date: String,
-
-    val status: String
+    val quantity: Int,
+    val unitPrice: Double = 0.0,
+    val totalPrice: Double,
+    val invoiceNumber: String = "",
+    val deliveryDate: String = "",
+    val status: String = ""
 )
