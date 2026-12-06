@@ -1,4 +1,3 @@
-
 package ru.yoti.purchasemanager
 
 import android.os.Bundle
@@ -7,9 +6,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import ru.yoti.purchasemanager.ui.profile.ProfileFragment
 import ru.yoti.purchasemanager.ui.products.ProductsFragment
-import ru.yoti.purchasemanager.ui.suppliers.SuppliersFragment
 import ru.yoti.purchasemanager.ui.purchases.PurchasesFragment
+import ru.yoti.purchasemanager.ui.suppliers.SuppliersFragment
+import ru.yoti.purchasemanager.ui.warehouse.WarehouseFragment
 
 class MainActivity : AppCompatActivity() {
 
@@ -32,7 +33,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         bottomNavigation = findViewById(R.id.bottom_navigation)
-
         val selectedItem = savedInstanceState?.getInt(STATE_SELECTED_ITEM)
             ?: R.id.navigation_home
 
@@ -48,20 +48,10 @@ class MainActivity : AppCompatActivity() {
     private fun showSection(itemId: Int) {
         val section = when (itemId) {
             R.id.navigation_products -> ProductsFragment()
-
             R.id.navigation_suppliers -> SuppliersFragment()
-
             R.id.navigation_purchases -> PurchasesFragment()
-
-            R.id.navigation_profile -> SectionFragment.newInstance(
-                getString(R.string.profile_title),
-                getString(R.string.profile_description)
-            )
-
-            else -> SectionFragment.newInstance(
-                getString(R.string.home_title),
-                getString(R.string.home_description)
-            )
+            R.id.navigation_profile -> ProfileFragment()
+            else -> WarehouseFragment()
         }
 
         supportFragmentManager.beginTransaction()
@@ -70,10 +60,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putInt(
-            STATE_SELECTED_ITEM,
-            bottomNavigation.selectedItemId
-        )
+        outState.putInt(STATE_SELECTED_ITEM, bottomNavigation.selectedItemId)
         super.onSaveInstanceState(outState)
     }
 

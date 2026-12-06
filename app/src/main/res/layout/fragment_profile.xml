@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Настройки пользователя"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp" />
+
+        <EditText
+            android:id="@+id/profile_name_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Имя пользователя"
+            android:inputType="textPersonName" />
+
+        <EditText
+            android:id="@+id/profile_business_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Название организации"
+            android:inputType="textCapWords" />
+
+        <EditText
+            android:id="@+id/profile_email_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Контактный email"
+            android:inputType="textEmailAddress" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/profile_notifications_switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Получать уведомления"
+            android:layout_marginTop="16dp" />
+
+        <Button
+            android:id="@+id/save_profile_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Сохранить настройки"
+            android:layout_marginTop="20dp" />
+
+    </LinearLayout>
+</ScrollView>

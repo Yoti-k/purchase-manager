@@ -1,12 +1,12 @@
 <resources>
     <string name="app_name">Диспетчер закупок</string>
-    <string name="navigation_home">Главная</string>
+    <string name="navigation_home">Склад</string>
     <string name="navigation_products">Товары</string>
     <string name="navigation_purchases">Закупки</string>
     <string name="navigation_suppliers">Поставщики</string>
     <string name="navigation_profile">Профиль</string>
-    <string name="home_title">Диспетчер закупок</string>
-    <string name="home_description">Главный экран приложения. Здесь появится сводка по товарам, закупкам и остаткам.</string>
+    <string name="home_title">Складские остатки</string>
+    <string name="home_description">Учёт количества товаров на складе и даты последнего обновления.</string>
     <string name="products_title">Товары</string>
     <string name="products_description">Каталог товаров, карточки, цены и складские остатки.</string>
     <string name="purchases_title">Закупки</string>
