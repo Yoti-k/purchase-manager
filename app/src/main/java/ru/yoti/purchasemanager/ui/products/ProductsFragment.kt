@@ -1,6 +1,5 @@
 package ru.yoti.purchasemanager.ui.products
 
-import android.app.Activity
 import android.content.Intent
 import com.google.zxing.integration.android.IntentIntegrator
 import com.google.zxing.integration.android.IntentResult
@@ -130,6 +129,20 @@ class ProductsFragment : Fragment() {
             }
         }
         dialog.show()
+    }
+
+    @Deprecated("Используется для получения результата сканирования ZXing")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val result: IntentResult? = IntentIntegrator.parseActivityResult(requestCode, resultCode, data)
+        if (result != null) {
+            if (result.contents != null) {
+                barcodeFieldForScan?.setText(result.contents)
+                Toast.makeText(requireContext(), "Штрих-код считан", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(requireContext(), "Сканирование отменено", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun showDeleteConfirmation(product: Product) {
