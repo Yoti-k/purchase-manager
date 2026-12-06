@@ -12,6 +12,7 @@
         <EditText android:id="@+id/edit_product_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Наименование товара" android:inputType="textCapSentences" />
         <EditText android:id="@+id/edit_product_article" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Артикул" android:inputType="text" />
         <EditText android:id="@+id/edit_product_barcode" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Штрих-код" android:inputType="number" />
+        <Button android:id="@+id/scan_product_barcode_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Сканировать штрих-код камерой" />
         <EditText android:id="@+id/edit_product_category" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Категория" android:inputType="textCapSentences" />
         <EditText android:id="@+id/edit_product_manufacturer" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Производитель" android:inputType="textCapSentences" />
         <EditText android:id="@+id/edit_product_description" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Описание" android:inputType="textCapSentences|textMultiLine" android:minLines="2" />

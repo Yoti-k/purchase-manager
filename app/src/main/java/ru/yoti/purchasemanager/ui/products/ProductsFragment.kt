@@ -1,5 +1,9 @@
 package ru.yoti.purchasemanager.ui.products
 
+import android.app.Activity
+import android.content.Intent
+import com.google.zxing.integration.android.IntentIntegrator
+import com.google.zxing.integration.android.IntentResult
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -22,6 +26,7 @@ import ru.yoti.purchasemanager.data.local.entity.Product
 class ProductsFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var productAdapter: ProductAdapter
+    private var barcodeFieldForScan: EditText? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val view = inflater.inflate(R.layout.fragment_products, container, false)
@@ -49,7 +54,17 @@ class ProductsFragment : Fragment() {
         val form = layoutInflater.inflate(R.layout.dialog_add_product, null)
         form.findViewById<EditText>(R.id.edit_product_name).setText(product?.name.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_article).setText(product?.article.orEmpty())
-        form.findViewById<EditText>(R.id.edit_product_barcode).setText(product?.barcode.orEmpty())
+        val barcodeField = form.findViewById<EditText>(R.id.edit_product_barcode)
+        barcodeField.setText(product?.barcode.orEmpty())
+        barcodeFieldForScan = barcodeField
+        form.findViewById<Button>(R.id.scan_product_barcode_button).setOnClickListener {
+            IntentIntegrator.forSupportFragment(this)
+                .setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
+                .setPrompt("Наведите камеру на штрих-код товара")
+                .setBeepEnabled(true)
+                .setOrientationLocked(false)
+                .initiateScan()
+        }
         form.findViewById<EditText>(R.id.edit_product_category).setText(product?.category.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_manufacturer).setText(product?.manufacturer.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_description).setText(product?.description.orEmpty())
