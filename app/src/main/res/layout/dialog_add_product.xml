@@ -28,7 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="8dp"
-            android:text="Штрих-код можно ввести вручную или считать камерой. После сканирования приложение автоматически попробует найти товар в Open Food Facts."
+            android:text="Введите или отсканируйте обычный штрих-код EAN-13. Приложение попробует найти карточку товара в российском каталоге uniPIM."
             android:textSize="13sp" />
 
         <EditText
