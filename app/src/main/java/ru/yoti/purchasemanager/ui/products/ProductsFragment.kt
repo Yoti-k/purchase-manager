@@ -26,11 +26,13 @@ import ru.yoti.purchasemanager.data.local.database.AppDatabase
 import ru.yoti.purchasemanager.data.local.entity.Product
 import ru.yoti.purchasemanager.data.remote.OpenFoodFactsApi
 import ru.yoti.purchasemanager.data.remote.ProductLookupResult
+import ru.yoti.purchasemanager.notifications.ExpirationNotificationHelper
 
 class ProductsFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var productAdapter: ProductAdapter
     private var barcodeFieldForScan: EditText? = null
+    private var activeProductForm: View? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val view = inflater.inflate(R.layout.fragment_products, container, false)
@@ -56,6 +58,7 @@ class ProductsFragment : Fragment() {
 
     private fun createProductForm(product: Product? = null): View {
         val form = layoutInflater.inflate(R.layout.dialog_add_product, null)
+        activeProductForm = form
         form.findViewById<EditText>(R.id.edit_product_name).setText(product?.name.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_article).setText(product?.article.orEmpty())
         val barcodeField = form.findViewById<EditText>(R.id.edit_product_barcode)
@@ -65,7 +68,7 @@ class ProductsFragment : Fragment() {
         form.findViewById<Button>(R.id.scan_product_barcode_button).setOnClickListener {
             IntentIntegrator.forSupportFragment(this)
                 .setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
-                .setPrompt("Наведите камеру на штрих-код товара")
+                .setPrompt("Наведите камеру на штрих-код. Чтобы закрыть сканер, нажмите системную кнопку «Назад».")
                 .setBeepEnabled(true)
                 .setOrientationLocked(false)
                 .initiateScan()
@@ -88,18 +91,14 @@ class ProductsFragment : Fragment() {
         return form
     }
 
-    private fun searchProductByBarcode(
-        form: View,
-        button: Button,
-        status: TextView
-    ) {
+    private fun searchProductByBarcode(form: View, button: Button, status: TextView) {
         val barcode = form.findViewById<EditText>(R.id.edit_product_barcode)
             .text.toString().trim()
 
         if (barcode.isBlank()) {
             status.visibility = View.VISIBLE
             status.setTextColor(Color.RED)
-            status.text = "Сначала отсканируйте или введите штрих-код."
+            status.text = "Сначала отсканируйте штрих-код камерой или введите его вручную."
             return
         }
 
@@ -107,7 +106,7 @@ class ProductsFragment : Fragment() {
             button.isEnabled = false
             status.visibility = View.VISIBLE
             status.setTextColor(Color.DKGRAY)
-            status.text = "Идёт поиск товара..."
+            status.text = "Ищем штрих-код $barcode в каталоге Open Food Facts..."
             try {
                 val result = withContext(Dispatchers.IO) {
                     OpenFoodFactsApi.findProduct(barcode)
@@ -129,19 +128,19 @@ class ProductsFragment : Fragment() {
                             form.findViewById<EditText>(R.id.edit_product_description).setText(apiProduct.description)
                         }
                         status.setTextColor(Color.rgb(27, 120, 55))
-                        status.text = "Товар найден. Данные заполнены, проверьте их перед сохранением."
+                        status.text = "Товар найден в Open Food Facts. Данные подставлены в форму — проверьте их и заполните цену, количество и срок годности."
                     }
 
                     ProductLookupResult.NotFound -> {
                         status.setTextColor(Color.RED)
-                        status.text = "Товар с таким штрих-кодом не найден в Open Food Facts."
+                        status.text = "В Open Food Facts товар с таким штрих-кодом не найден. Можно заполнить карточку вручную."
                     }
                 }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
                 status.setTextColor(Color.RED)
-                status.text = "Не удалось загрузить данные. Проверьте интернет и повторите попытку."
+                status.text = "Не удалось связаться с Open Food Facts. Проверьте подключение к интернету и попробуйте ещё раз."
             } finally {
                 button.isEnabled = true
             }
@@ -186,16 +185,30 @@ class ProductsFragment : Fragment() {
         val form = createProductForm(product)
         val dialog = AlertDialog.Builder(requireContext())
             .setTitle(if (product == null) "Добавление товара" else "Редактирование товара")
-            .setView(form).setPositiveButton("Сохранить", null).setNegativeButton("Отмена", null).create()
+            .setView(form)
+            .setPositiveButton("Сохранить", null)
+            .setNegativeButton("Отмена", null)
+            .create()
+
+        dialog.setOnDismissListener {
+            if (activeProductForm === form) {
+                activeProductForm = null
+                barcodeFieldForScan = null
+            }
+        }
+
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val value = readProduct(form, product?.id ?: 0) ?: return@setOnClickListener
+                val context = requireContext().applicationContext
                 viewLifecycleOwner.lifecycleScope.launch {
                     withContext(Dispatchers.IO) {
-                        val dao = AppDatabase.getDatabase(requireContext()).productDao()
+                        val dao = AppDatabase.getDatabase(context).productDao()
                         if (product == null) dao.insertProduct(value) else dao.updateProduct(value)
                     }
                     loadProducts()
+                    // Проверяем сроки сразу после сохранения, не ожидая суточного таймера.
+                    ExpirationNotificationHelper.scheduleExpirationCheckNow(context)
                     Toast.makeText(requireContext(), if (product == null) "Товар добавлен" else "Товар обновлён", Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
                 }
@@ -211,7 +224,15 @@ class ProductsFragment : Fragment() {
         if (result != null) {
             if (result.contents != null) {
                 barcodeFieldForScan?.setText(result.contents)
-                Toast.makeText(requireContext(), "Штрих-код считан", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Штрих-код считан. Ищем товар...", Toast.LENGTH_SHORT).show()
+
+                // После сканирования сразу выполняем поиск; отдельное нажатие не требуется.
+                val form = activeProductForm
+                if (form != null) {
+                    val lookupButton = form.findViewById<Button>(R.id.lookup_product_button)
+                    val status = form.findViewById<TextView>(R.id.product_api_status)
+                    searchProductByBarcode(form, lookupButton, status)
+                }
             } else {
                 Toast.makeText(requireContext(), "Сканирование отменено", Toast.LENGTH_SHORT).show()
             }
@@ -223,7 +244,9 @@ class ProductsFragment : Fragment() {
             .setMessage("Удалить товар «${product.name}»?")
             .setPositiveButton("Удалить") { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
-                    withContext(Dispatchers.IO) { AppDatabase.getDatabase(requireContext()).productDao().deleteProduct(product) }
+                    withContext(Dispatchers.IO) {
+                        AppDatabase.getDatabase(requireContext()).productDao().deleteProduct(product)
+                    }
                     loadProducts()
                 }
             }.setNegativeButton("Отмена", null).show()

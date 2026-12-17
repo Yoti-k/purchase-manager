@@ -10,7 +10,6 @@ import ru.yoti.purchasemanager.data.local.database.AppDatabase
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import java.util.TimeZone
 
 class ExpirationCheckWorker(
     appContext: android.content.Context,
@@ -34,7 +33,9 @@ class ExpirationCheckWorker(
                 .productDao()
                 .getAllProducts()
 
-            val today = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            // Используем локальный часовой пояс устройства, чтобы дата 19.12.2026
+            // не смещалась относительно текущего календарного дня.
+            val today = Calendar.getInstance().apply {
                 set(Calendar.HOUR_OF_DAY, 0)
                 set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 0)
@@ -43,7 +44,7 @@ class ExpirationCheckWorker(
 
             products.forEach { product ->
                 val expirationDate = parseDate(product.expirationDate) ?: return@forEach
-                val expiration = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                val expiration = Calendar.getInstance().apply {
                     time = expirationDate
                     set(Calendar.HOUR_OF_DAY, 0)
                     set(Calendar.MINUTE, 0)
@@ -75,7 +76,6 @@ class ExpirationCheckWorker(
             try {
                 val formatter = SimpleDateFormat(pattern, Locale.getDefault()).apply {
                     isLenient = false
-                    timeZone = TimeZone.getTimeZone("UTC")
                 }
                 return formatter.parse(value)
             } catch (_: Exception) {

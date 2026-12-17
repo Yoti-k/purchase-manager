@@ -11,7 +11,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -26,6 +25,7 @@ object ExpirationNotificationHelper {
     private const val CHANNEL_NAME = "Сроки годности товаров"
     private const val PERIODIC_WORK_NAME = "expiration_check_daily"
     private const val ONE_TIME_WORK_NAME = "expiration_check_on_start"
+    private const val PRODUCT_CHANGE_WORK_NAME = "expiration_check_after_product_change"
 
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -42,17 +42,17 @@ object ExpirationNotificationHelper {
         }
     }
 
-    fun scheduleExpirationChecks(context: Context) {
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.NOT_REQUIRED)
-            .build()
+    private fun noNetworkConstraints() = Constraints.Builder()
+        .setRequiredNetworkType(androidx.work.NetworkType.NOT_REQUIRED)
+        .build()
 
+    fun scheduleExpirationChecks(context: Context) {
         val periodicRequest = PeriodicWorkRequestBuilder<ExpirationCheckWorker>(
             24, TimeUnit.HOURS
-        ).setConstraints(constraints).build()
+        ).setConstraints(noNetworkConstraints()).build()
 
         val immediateRequest = OneTimeWorkRequestBuilder<ExpirationCheckWorker>()
-            .setConstraints(constraints)
+            .setConstraints(noNetworkConstraints())
             .build()
 
         val workManager = WorkManager.getInstance(context)
@@ -63,8 +63,24 @@ object ExpirationNotificationHelper {
         )
         workManager.enqueueUniqueWork(
             ONE_TIME_WORK_NAME,
-            ExistingWorkPolicy.KEEP,
+            ExistingWorkPolicy.REPLACE,
             immediateRequest
+        )
+    }
+
+    /**
+     * Запускает проверку сразу после добавления или изменения товара.
+     * Это важно: не нужно ждать следующего ежедневного запуска.
+     */
+    fun scheduleExpirationCheckNow(context: Context) {
+        val request = OneTimeWorkRequestBuilder<ExpirationCheckWorker>()
+            .setConstraints(noNetworkConstraints())
+            .build()
+
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            PRODUCT_CHANGE_WORK_NAME,
+            ExistingWorkPolicy.REPLACE,
+            request
         )
     }
 

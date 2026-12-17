@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:fillViewport="true">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -22,6 +23,13 @@
             android:layout_height="wrap_content"
             android:hint="Артикул"
             android:inputType="text" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="8dp"
+            android:text="Штрих-код можно ввести вручную или считать камерой. После сканирования приложение автоматически попробует найти товар в Open Food Facts."
+            android:textSize="13sp" />
 
         <EditText
             android:id="@+id/edit_product_barcode"
