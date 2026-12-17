@@ -27,6 +27,7 @@ import ru.yoti.purchasemanager.data.local.entity.Product
 import ru.yoti.purchasemanager.data.remote.OpenFoodFactsApi
 import ru.yoti.purchasemanager.data.remote.ProductLookupResult
 import ru.yoti.purchasemanager.notifications.ExpirationNotificationHelper
+import ru.yoti.purchasemanager.ui.products.ClosableCaptureActivity
 
 class ProductsFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
@@ -67,6 +68,7 @@ class ProductsFragment : Fragment() {
 
         form.findViewById<Button>(R.id.scan_product_barcode_button).setOnClickListener {
             IntentIntegrator.forSupportFragment(this)
+                .setCaptureActivity(ClosableCaptureActivity::class.java)
                 .setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
                 .setPrompt("Наведите камеру на штрих-код. Чтобы закрыть сканер, нажмите системную кнопку «Назад».")
                 .setBeepEnabled(true)
