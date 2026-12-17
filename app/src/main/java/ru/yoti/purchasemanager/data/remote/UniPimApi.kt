@@ -8,9 +8,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.security.MessageDigest
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 data class ApiProduct(
     val name: String,
@@ -41,8 +42,10 @@ object UniPimApi {
             throw IllegalArgumentException("Для поиска нужен штрих-код EAN-13 из 13 цифр.")
         }
 
-        val moscowDate = LocalDate.now(ZoneId.of("Europe/Moscow"))
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("Europe/Moscow")
+        }
+        val moscowDate = dateFormat.format(Date())
         val password = md5(DEMO_API_KEY + moscowDate)
         val credentials = Base64.encodeToString(
             (":" + password).toByteArray(Charsets.UTF_8),
@@ -150,6 +153,6 @@ object UniPimApi {
     private fun md5(value: String): String {
         val digest = MessageDigest.getInstance("MD5")
             .digest(value.toByteArray(Charsets.UTF_8))
-        return digest.joinToString("") { byte -> "%02x".format(byte) }
+        return digest.joinToString("") { byte -> (byte.toInt() and 0xff).toString(16).padStart(2, '0') }
     }
 }
