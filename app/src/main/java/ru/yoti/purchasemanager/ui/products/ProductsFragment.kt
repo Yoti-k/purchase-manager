@@ -148,7 +148,8 @@ class ProductsFragment : Fragment() {
                 status.text = exception.message ?: "Проверьте штрих-код EAN-13."
             } catch (exception: Exception) {
                 status.setTextColor(Color.RED)
-                status.text = "Не удалось получить данные из uniPIM. Проверьте интернет или попробуйте позже."
+                val details = exception.localizedMessage?.takeIf { it.isNotBlank() } ?: exception.javaClass.simpleName
+                status.text = "Ошибка uniPIM: $details"
             } finally {
                 button.isEnabled = true
             }
