@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 import ru.yoti.purchasemanager.R
 import ru.yoti.purchasemanager.data.local.database.AppDatabase
 import ru.yoti.purchasemanager.data.local.entity.Product
-import ru.yoti.purchasemanager.data.remote.OpenFoodFactsApi
+import ru.yoti.purchasemanager.data.remote.UniPimApi
 import ru.yoti.purchasemanager.data.remote.ProductLookupResult
 import ru.yoti.purchasemanager.notifications.ExpirationNotificationHelper
 import ru.yoti.purchasemanager.ui.products.ClosableCaptureActivity
@@ -69,8 +69,8 @@ class ProductsFragment : Fragment() {
         form.findViewById<Button>(R.id.scan_product_barcode_button).setOnClickListener {
             IntentIntegrator.forSupportFragment(this)
                 .setCaptureActivity(ClosableCaptureActivity::class.java)
-                .setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
-                .setPrompt("Наведите камеру на штрих-код. Чтобы закрыть сканер, нажмите системную кнопку «Назад».")
+                .setDesiredBarcodeFormats(listOf("EAN_13"))
+                .setPrompt("Наведите камеру на обычный штрих-код EAN-13.")
                 .setBeepEnabled(true)
                 .setOrientationLocked(false)
                 .initiateScan()
@@ -108,10 +108,10 @@ class ProductsFragment : Fragment() {
             button.isEnabled = false
             status.visibility = View.VISIBLE
             status.setTextColor(Color.DKGRAY)
-            status.text = "Ищем штрих-код $barcode в каталоге Open Food Facts..."
+            status.text = "Ищем штрих-код $barcode в российском каталоге uniPIM..."
             try {
                 val result = withContext(Dispatchers.IO) {
-                    OpenFoodFactsApi.findProduct(barcode)
+                    UniPimApi.findProduct(barcode)
                 }
 
                 when (result) {
@@ -129,20 +129,26 @@ class ProductsFragment : Fragment() {
                         if (apiProduct.description.isNotBlank()) {
                             form.findViewById<EditText>(R.id.edit_product_description).setText(apiProduct.description)
                         }
+                        if (apiProduct.photoUrl.isNotBlank()) {
+                            form.findViewById<EditText>(R.id.edit_product_photo).setText(apiProduct.photoUrl)
+                        }
                         status.setTextColor(Color.rgb(27, 120, 55))
-                        status.text = "Товар найден в Open Food Facts. Данные подставлены в форму — проверьте их и заполните цену, количество и срок годности."
+                        status.text = "Товар найден в uniPIM. Данные подставлены в форму. Проверьте категорию, цену, количество и срок годности."
                     }
 
                     ProductLookupResult.NotFound -> {
                         status.setTextColor(Color.RED)
-                        status.text = "В Open Food Facts товар с таким штрих-кодом не найден. Можно заполнить карточку вручную."
+                        status.text = "В каталоге uniPIM товар с таким штрих-кодом не найден. Можно заполнить карточку вручную."
                     }
                 }
             } catch (exception: CancellationException) {
                 throw exception
+            } catch (exception: IllegalArgumentException) {
+                status.setTextColor(Color.RED)
+                status.text = exception.message ?: "Проверьте штрих-код EAN-13."
             } catch (exception: Exception) {
                 status.setTextColor(Color.RED)
-                status.text = "Не удалось связаться с Open Food Facts. Проверьте подключение к интернету и попробуйте ещё раз."
+                status.text = "Не удалось получить данные из uniPIM. Проверьте интернет или попробуйте позже."
             } finally {
                 button.isEnabled = true
             }
