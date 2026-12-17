@@ -1,6 +1,7 @@
 package ru.yoti.purchasemanager.ui.products
 
 import android.content.Intent
+import android.graphics.Color
 import com.google.zxing.integration.android.IntentIntegrator
 import com.google.zxing.integration.android.IntentResult
 import android.os.Bundle
@@ -9,18 +10,22 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.yoti.purchasemanager.R
 import ru.yoti.purchasemanager.data.local.database.AppDatabase
 import ru.yoti.purchasemanager.data.local.entity.Product
+import ru.yoti.purchasemanager.data.remote.OpenFoodFactsApi
+import ru.yoti.purchasemanager.data.remote.ProductLookupResult
 
 class ProductsFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
@@ -56,6 +61,7 @@ class ProductsFragment : Fragment() {
         val barcodeField = form.findViewById<EditText>(R.id.edit_product_barcode)
         barcodeField.setText(product?.barcode.orEmpty())
         barcodeFieldForScan = barcodeField
+
         form.findViewById<Button>(R.id.scan_product_barcode_button).setOnClickListener {
             IntentIntegrator.forSupportFragment(this)
                 .setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
@@ -64,6 +70,13 @@ class ProductsFragment : Fragment() {
                 .setOrientationLocked(false)
                 .initiateScan()
         }
+
+        val lookupButton = form.findViewById<Button>(R.id.lookup_product_button)
+        val apiStatus = form.findViewById<TextView>(R.id.product_api_status)
+        lookupButton.setOnClickListener {
+            searchProductByBarcode(form, lookupButton, apiStatus)
+        }
+
         form.findViewById<EditText>(R.id.edit_product_category).setText(product?.category.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_manufacturer).setText(product?.manufacturer.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_description).setText(product?.description.orEmpty())
@@ -73,6 +86,66 @@ class ProductsFragment : Fragment() {
         form.findViewById<EditText>(R.id.edit_product_photo).setText(product?.photoPath.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_min_stock).setText(product?.minStock?.toString() ?: "0")
         return form
+    }
+
+    private fun searchProductByBarcode(
+        form: View,
+        button: Button,
+        status: TextView
+    ) {
+        val barcode = form.findViewById<EditText>(R.id.edit_product_barcode)
+            .text.toString().trim()
+
+        if (barcode.isBlank()) {
+            status.visibility = View.VISIBLE
+            status.setTextColor(Color.RED)
+            status.text = "Сначала отсканируйте или введите штрих-код."
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            button.isEnabled = false
+            status.visibility = View.VISIBLE
+            status.setTextColor(Color.DKGRAY)
+            status.text = "Идёт поиск товара..."
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    OpenFoodFactsApi.findProduct(barcode)
+                }
+
+                when (result) {
+                    is ProductLookupResult.Found -> {
+                        val apiProduct = result.product
+                        if (apiProduct.name.isNotBlank()) {
+                            form.findViewById<EditText>(R.id.edit_product_name).setText(apiProduct.name)
+                        }
+                        if (apiProduct.category.isNotBlank()) {
+                            form.findViewById<EditText>(R.id.edit_product_category).setText(apiProduct.category)
+                        }
+                        if (apiProduct.manufacturer.isNotBlank()) {
+                            form.findViewById<EditText>(R.id.edit_product_manufacturer).setText(apiProduct.manufacturer)
+                        }
+                        if (apiProduct.description.isNotBlank()) {
+                            form.findViewById<EditText>(R.id.edit_product_description).setText(apiProduct.description)
+                        }
+                        status.setTextColor(Color.rgb(27, 120, 55))
+                        status.text = "Товар найден. Данные заполнены, проверьте их перед сохранением."
+                    }
+
+                    ProductLookupResult.NotFound -> {
+                        status.setTextColor(Color.RED)
+                        status.text = "Товар с таким штрих-кодом не найден в Open Food Facts."
+                    }
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                status.setTextColor(Color.RED)
+                status.text = "Не удалось загрузить данные. Проверьте интернет и повторите попытку."
+            } finally {
+                button.isEnabled = true
+            }
+        }
     }
 
     private fun readProduct(form: View, id: Int = 0): Product? {

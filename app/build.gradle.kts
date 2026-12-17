@@ -48,4 +48,5 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 }

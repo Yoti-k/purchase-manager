@@ -1,11 +1,17 @@
 package ru.yoti.purchasemanager
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import ru.yoti.purchasemanager.notifications.ExpirationNotificationHelper
 import ru.yoti.purchasemanager.ui.profile.ProfileFragment
 import ru.yoti.purchasemanager.ui.products.ProductsFragment
 import ru.yoti.purchasemanager.ui.purchases.PurchasesFragment
@@ -16,10 +22,20 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var bottomNavigation: BottomNavigationView
 
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                ExpirationNotificationHelper.scheduleExpirationChecks(this)
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+
+        ExpirationNotificationHelper.createNotificationChannel(this)
+        setupExpirationNotifications()
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -43,6 +59,19 @@ class MainActivity : AppCompatActivity() {
 
         bottomNavigation.selectedItemId = selectedItem
         showSection(selectedItem)
+    }
+
+    private fun setupExpirationNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            ExpirationNotificationHelper.scheduleExpirationChecks(this)
+        }
     }
 
     private fun showSection(itemId: Int) {
