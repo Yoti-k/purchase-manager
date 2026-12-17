@@ -1,17 +1,11 @@
 package ru.yoti.purchasemanager.data.remote
 
-import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.security.MessageDigest
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 data class ApiProduct(
     val name: String,
@@ -35,22 +29,10 @@ sealed class ProductLookupResult {
 object UniPimApi {
 
     private const val API_URL = "https://unipim.ru/api/getData/"
-    private const val DEMO_API_KEY = "sd\$%fdTY"
-
     fun findProduct(barcode: String): ProductLookupResult {
         if (!barcode.matches(Regex("\\d{13}"))) {
             throw IllegalArgumentException("Для поиска нужен штрих-код EAN-13 из 13 цифр.")
         }
-
-        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
-            timeZone = TimeZone.getTimeZone("Europe/Moscow")
-        }
-        val moscowDate = dateFormat.format(Date())
-        val password = md5(DEMO_API_KEY + moscowDate)
-        val credentials = Base64.encodeToString(
-            (":" + password).toByteArray(Charsets.UTF_8),
-            Base64.NO_WRAP
-        )
 
         val requestJson = JSONObject()
             .put("barcodes", JSONArray().put(barcode))
@@ -61,7 +43,6 @@ object UniPimApi {
             connectTimeout = 15000
             readTimeout = 15000
             doOutput = true
-            setRequestProperty("Authorization", "Basic $credentials")
             setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
             setRequestProperty("Accept", "application/json")
         }
@@ -150,9 +131,4 @@ object UniPimApi {
         }
     }
 
-    private fun md5(value: String): String {
-        val digest = MessageDigest.getInstance("MD5")
-            .digest(value.toByteArray(Charsets.UTF_8))
-        return digest.joinToString("") { byte -> (byte.toInt() and 0xff).toString(16).padStart(2, '0') }
-    }
 }
