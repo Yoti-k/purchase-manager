@@ -1,24 +1,24 @@
 <resources>
     <style name="TextAppearance.PurchaseManager.ScreenTitle" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textSize">24sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.PurchaseManager.CardTitle" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.PurchaseManager.Body" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textSize">14sp</item>
     </style>
 
     <style name="TextAppearance.PurchaseManager.Navigation" parent="TextAppearance.Material3.LabelMedium">
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">12sp</item>
-        <item name="android:textStyle">medium</item>
+        <item name="android:textStyle">normal</item>
     </style>
 </resources>
