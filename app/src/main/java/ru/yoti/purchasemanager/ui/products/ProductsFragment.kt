@@ -62,11 +62,33 @@ class ProductsFragment : Fragment() {
 
     private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         val file = pendingCameraFile
-        if (success && file != null && file.exists()) {
-            showPhotoInForm(file.absolutePath)
-        } else if (!success) {
-            Toast.makeText(requireContext(), getString(R.string.photo_capture_cancelled), Toast.LENGTH_SHORT).show()
+
+        // Некоторые приложения камеры возвращают RESULT_CANCELED,
+        // даже если фотография уже была записана в переданный файл.
+        val photoWasSaved = file != null &&
+            file.exists() &&
+            file.length() > 0L &&
+            BitmapFactory.decodeFile(file.absolutePath) != null
+
+        if (photoWasSaved) {
+            showPhotoInForm(file!!.absolutePath)
+        } else {
+            file?.takeIf { it.exists() }?.delete()
+            if (!success) {
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.photo_capture_cancelled),
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.photo_save_error, getString(R.string.photo_read_error)),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
         }
+
         pendingCameraFile = null
     }
 
