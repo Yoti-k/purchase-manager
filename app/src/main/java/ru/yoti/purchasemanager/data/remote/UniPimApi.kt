@@ -30,7 +30,7 @@ sealed class ProductLookupResult {
  * Поиск товара по EAN-13 через российский каталог uniPIM.
  *
  * Используется демонстрационный ключ сервиса:
- * регистрация не требуется, лимит — 10 новых карточек в сутки.
+ * регистрация не требуется; действует бесплатный тариф uniPIM.
  */
 object UniPimApi {
 
@@ -64,6 +64,7 @@ object UniPimApi {
             readTimeout = 15000
             doOutput = true
             setRequestProperty("Authorization", "Basic $credentials")
+            setRequestProperty("User-Agent", "unipim-api-client/1.0")
             setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
             setRequestProperty("Accept", "application/json")
         }
