@@ -25,6 +25,7 @@ import java.util.Locale
 class WarehouseFragment : Fragment() {
 
     private lateinit var adapter: WarehouseAdapter
+    private lateinit var recyclerView: RecyclerView
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,7 +41,8 @@ class WarehouseFragment : Fragment() {
             onDeleteClick = { item -> showDeleteDialog(item) }
         )
 
-        view.findViewById<RecyclerView>(R.id.warehouse_recycler_view).apply {
+        recyclerView = view.findViewById(R.id.warehouse_recycler_view)
+        recyclerView.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = this@WarehouseFragment.adapter
         }
@@ -134,13 +136,15 @@ class WarehouseFragment : Fragment() {
     }
 
     private fun deleteItem(item: Warehouse) {
-        val database = AppDatabase.getDatabase(requireContext())
-        viewLifecycleOwner.lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                database.warehouseDao().deleteWarehouse(item)
+        adapter.animateDelete(item, recyclerView) {
+            val appContext = requireContext().applicationContext
+            viewLifecycleOwner.lifecycleScope.launch {
+                withContext(Dispatchers.IO) {
+                    AppDatabase.getDatabase(appContext).warehouseDao().deleteWarehouse(item)
+                }
+                Toast.makeText(requireContext(), "Запись удалена", Toast.LENGTH_SHORT).show()
+                loadItems()
             }
-            Toast.makeText(requireContext(), "Запись удалена", Toast.LENGTH_SHORT).show()
-            loadItems()
         }
     }
 }

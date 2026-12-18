@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import ru.yoti.purchasemanager.R
 import ru.yoti.purchasemanager.data.local.entity.Product
+import ru.yoti.purchasemanager.ui.common.CardAnimations
 import java.io.File
 
 class ProductAdapter(
@@ -75,14 +76,7 @@ class ProductAdapter(
         holder.delete.setOnClickListener { onDeleteClick(product) }
 
         if (pendingAnimationIds.remove(product.id)) {
-            holder.itemView.animate().cancel()
-            holder.itemView.alpha = 0f
-            holder.itemView.translationY = 28f
-            holder.itemView.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(350)
-                .start()
+            CardAnimations.show(holder.itemView)
         } else {
             holder.itemView.animate().cancel()
             holder.itemView.alpha = 1f
@@ -90,12 +84,28 @@ class ProductAdapter(
         }
     }
 
+    fun animateDelete(product: Product, recyclerView: RecyclerView, onRemoved: () -> Unit) {
+        val position = products.indexOfFirst { it.id == product.id }
+        if (position < 0) {
+            onRemoved()
+            return
+        }
+        val finish = {
+            val currentPosition = products.indexOfFirst { it.id == product.id }
+            if (currentPosition >= 0) {
+                products = products.toMutableList().also { it.removeAt(currentPosition) }
+                notifyItemRemoved(currentPosition)
+            }
+            onRemoved()
+        }
+        val holder = recyclerView.findViewHolderForAdapterPosition(position)
+        if (holder == null) finish() else CardAnimations.hide(holder.itemView, finish)
+    }
+
     override fun getItemCount() = products.size
 
     override fun onViewRecycled(holder: ProductViewHolder) {
-        holder.itemView.animate().cancel()
-        holder.itemView.alpha = 1f
-        holder.itemView.translationY = 0f
+        CardAnimations.reset(holder.itemView)
         holder.photo.setImageDrawable(null)
         super.onViewRecycled(holder)
     }

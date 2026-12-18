@@ -8,13 +8,20 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import ru.yoti.purchasemanager.R
 import ru.yoti.purchasemanager.data.local.entity.Supplier
+import ru.yoti.purchasemanager.ui.common.CardAnimations
 
 class SupplierAdapter(
     private val onEditClick: (Supplier) -> Unit,
     private val onDeleteClick: (Supplier) -> Unit
 ) : RecyclerView.Adapter<SupplierAdapter.SupplierViewHolder>() {
     private var suppliers = emptyList<Supplier>()
-    fun updateSuppliers(values: List<Supplier>) { suppliers = values; notifyDataSetChanged() }
+    private val pendingAnimationIds = mutableSetOf<Int>()
+    fun updateSuppliers(values: List<Supplier>) {
+        pendingAnimationIds.clear()
+        pendingAnimationIds.addAll(values.filter { newItem -> suppliers.none { it.id == newItem.id } }.map { it.id })
+        suppliers = values
+        notifyDataSetChanged()
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SupplierViewHolder {
         return SupplierViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_supplier, parent, false))
@@ -25,7 +32,34 @@ class SupplierAdapter(
         holder.details.text = "ИНН: ${s.inn.ifBlank { "—" }}\nТелефон: ${s.phone}\nEmail: ${s.email}\nАдрес: ${s.address}\nРейтинг: ${s.rating} / 5"
         holder.edit.setOnClickListener { onEditClick(s) }
         holder.delete.setOnClickListener { onDeleteClick(s) }
+        if (pendingAnimationIds.remove(s.id)) {
+            CardAnimations.show(holder.itemView)
+        }
     }
+
+    fun animateDelete(value: Supplier, recyclerView: RecyclerView, onRemoved: () -> Unit) {
+        val position = suppliers.indexOfFirst { it.id == value.id }
+        if (position < 0) {
+            onRemoved()
+            return
+        }
+        val finish = {
+            val currentPosition = suppliers.indexOfFirst { it.id == value.id }
+            if (currentPosition >= 0) {
+                suppliers = suppliers.toMutableList().also { it.removeAt(currentPosition) }
+                notifyItemRemoved(currentPosition)
+            }
+            onRemoved()
+        }
+        val holder = recyclerView.findViewHolderForAdapterPosition(position)
+        if (holder == null) finish() else CardAnimations.hide(holder.itemView, finish)
+    }
+
+    override fun onViewRecycled(holder: SupplierViewHolder) {
+        CardAnimations.reset(holder.itemView)
+        super.onViewRecycled(holder)
+    }
+
     override fun getItemCount() = suppliers.size
 
     class SupplierViewHolder(view: View) : RecyclerView.ViewHolder(view) {

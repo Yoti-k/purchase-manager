@@ -136,7 +136,14 @@
             android:id="@+id/select_product_photo_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Выбрать из галереи" />
+            android:text="Изменить фото / выбрать из галереи" />
+
+        <Button
+            android:id="@+id/remove_product_photo_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Удалить фото"
+            android:enabled="false" />
 
         <EditText
             android:id="@+id/edit_product_photo"

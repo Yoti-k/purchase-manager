@@ -21,11 +21,13 @@ import ru.yoti.purchasemanager.data.local.entity.Supplier
 
 class SuppliersFragment : Fragment() {
     private lateinit var adapter: SupplierAdapter
+    private lateinit var recyclerView: RecyclerView
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val view = inflater.inflate(R.layout.fragment_suppliers, container, false)
         adapter = SupplierAdapter({ showSupplierDialog(it) }, { showDeleteDialog(it) })
-        view.findViewById<RecyclerView>(R.id.suppliers_recycler_view).apply {
+        recyclerView = view.findViewById(R.id.suppliers_recycler_view)
+        recyclerView.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = this@SuppliersFragment.adapter
         }
@@ -86,9 +88,12 @@ class SuppliersFragment : Fragment() {
         AlertDialog.Builder(requireContext()).setTitle("Удаление поставщика")
             .setMessage("Удалить поставщика «${supplier.name}»?")
             .setPositiveButton("Удалить") { _, _ ->
-                viewLifecycleOwner.lifecycleScope.launch {
-                    withContext(Dispatchers.IO) { AppDatabase.getDatabase(requireContext()).supplierDao().deleteSupplier(supplier) }
-                    loadSuppliers()
+                adapter.animateDelete(supplier, recyclerView) {
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val appContext = requireContext().applicationContext
+                        withContext(Dispatchers.IO) { AppDatabase.getDatabase(appContext).supplierDao().deleteSupplier(supplier) }
+                        loadSuppliers()
+                    }
                 }
             }.setNegativeButton("Отмена", null).show()
     }

@@ -17,6 +17,7 @@ import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -45,6 +46,15 @@ class ProductsFragment : Fragment() {
     private var barcodeFieldForScan: EditText? = null
     private var activeProductForm: View? = null
     private var pendingCameraFile: File? = null
+
+    private val cameraPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                launchCameraCapture()
+            } else {
+                Toast.makeText(requireContext(), "Для съёмки необходимо разрешить доступ к камере", Toast.LENGTH_LONG).show()
+            }
+        }
 
     private val photoPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) saveSelectedPhoto(uri)
@@ -143,6 +153,9 @@ class ProductsFragment : Fragment() {
         form.findViewById<Button>(R.id.select_product_photo_button).setOnClickListener {
             photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
+        form.findViewById<Button>(R.id.remove_product_photo_button).setOnClickListener {
+            clearPhotoInForm()
+        }
         product?.photoPath?.takeIf { it.isNotBlank() }?.let { showPhotoInForm(it) }
 
         form.findViewById<EditText>(R.id.edit_product_min_stock).setText(product?.minStock?.toString() ?: "0")
@@ -150,6 +163,15 @@ class ProductsFragment : Fragment() {
     }
 
     private fun openCamera() {
+        val permission = android.Manifest.permission.CAMERA
+        if (ContextCompat.checkSelfPermission(requireContext(), permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            cameraPermissionLauncher.launch(permission)
+            return
+        }
+        launchCameraCapture()
+    }
+
+    private fun launchCameraCapture() {
         try {
             val directory = File(requireContext().filesDir, "product_photos")
             if (!directory.exists()) directory.mkdirs()
@@ -167,13 +189,14 @@ class ProductsFragment : Fragment() {
     }
 
     private fun saveSelectedPhoto(uri: Uri) {
+        val appContext = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val savedPath = withContext(Dispatchers.IO) {
-                    val directory = File(requireContext().filesDir, "product_photos")
+                    val directory = File(appContext.filesDir, "product_photos")
                     if (!directory.exists()) directory.mkdirs()
                     val destination = File(directory, "product_${System.currentTimeMillis()}.jpg")
-                    requireContext().contentResolver.openInputStream(uri).use { input ->
+                    appContext.contentResolver.openInputStream(uri).use { input ->
                         if (input == null) throw IllegalStateException("Не удалось прочитать выбранное изображение")
                         destination.outputStream().use { output -> input.copyTo(output) }
                     }
@@ -196,8 +219,19 @@ class ProductsFragment : Fragment() {
                 preview.setImageBitmap(bitmap)
                 preview.scaleType = ImageView.ScaleType.CENTER_CROP
                 form.findViewById<EditText>(R.id.edit_product_photo).setText(file.absolutePath)
+                form.findViewById<Button>(R.id.remove_product_photo_button).isEnabled = true
             }
         }
+    }
+
+    private fun clearPhotoInForm() {
+        val form = activeProductForm ?: return
+        form.findViewById<EditText>(R.id.edit_product_photo).setText("")
+        form.findViewById<ImageView>(R.id.product_photo_preview).apply {
+            setImageResource(android.R.drawable.ic_menu_camera)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+        }
+        form.findViewById<Button>(R.id.remove_product_photo_button).isEnabled = false
     }
 
     private fun searchProductByBarcode(form: View, button: Button, status: TextView) {
@@ -341,11 +375,14 @@ class ProductsFragment : Fragment() {
         AlertDialog.Builder(requireContext()).setTitle("Удаление товара")
             .setMessage("Удалить товар «${product.name}»?")
             .setPositiveButton("Удалить") { _, _ ->
-                viewLifecycleOwner.lifecycleScope.launch {
-                    withContext(Dispatchers.IO) {
-                        AppDatabase.getDatabase(requireContext()).productDao().deleteProduct(product)
+                productAdapter.animateDelete(product, recyclerView) {
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val appContext = requireContext().applicationContext
+                        withContext(Dispatchers.IO) {
+                            AppDatabase.getDatabase(appContext).productDao().deleteProduct(product)
+                        }
+                        loadProducts()
                     }
-                    loadProducts()
                 }
             }.setNegativeButton("Отмена", null).show()
     }

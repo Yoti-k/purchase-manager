@@ -21,6 +21,7 @@ import ru.yoti.purchasemanager.data.local.entity.Purchase
 
 class PurchasesFragment : Fragment() {
     private lateinit var adapter: PurchaseAdapter
+    private lateinit var recyclerView: RecyclerView
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_purchases, container, false)
@@ -28,7 +29,8 @@ class PurchasesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         adapter = PurchaseAdapter({ showPurchaseDialog(it) }, { showDeleteDialog(it) })
-        view.findViewById<RecyclerView>(R.id.purchases_recycler_view).apply {
+        recyclerView = view.findViewById(R.id.purchases_recycler_view)
+        recyclerView.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = this@PurchasesFragment.adapter
         }
@@ -109,9 +111,12 @@ class PurchasesFragment : Fragment() {
         AlertDialog.Builder(requireContext()).setTitle("Удаление закупки")
             .setMessage("Удалить закупку товара «${value.productName}»?")
             .setNegativeButton("Отмена", null).setPositiveButton("Удалить") { _, _ ->
-                viewLifecycleOwner.lifecycleScope.launch {
-                    withContext(Dispatchers.IO) { AppDatabase.getDatabase(requireContext()).purchaseDao().deletePurchase(value) }
-                    loadPurchases()
+                adapter.animateDelete(value, recyclerView) {
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val appContext = requireContext().applicationContext
+                        withContext(Dispatchers.IO) { AppDatabase.getDatabase(appContext).purchaseDao().deletePurchase(value) }
+                        loadPurchases()
+                    }
                 }
             }.show()
     }

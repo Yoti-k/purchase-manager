@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import ru.yoti.purchasemanager.R
 import ru.yoti.purchasemanager.data.local.entity.Warehouse
+import ru.yoti.purchasemanager.ui.common.CardAnimations
 
 class WarehouseAdapter(
     private val onEditClick: (Warehouse) -> Unit,
@@ -15,8 +16,11 @@ class WarehouseAdapter(
 ) : RecyclerView.Adapter<WarehouseAdapter.WarehouseViewHolder>() {
 
     private var items: List<Warehouse> = emptyList()
+    private val pendingAnimationIds = mutableSetOf<Int>()
 
     fun updateItems(newItems: List<Warehouse>) {
+        pendingAnimationIds.clear()
+        pendingAnimationIds.addAll(newItems.filter { newItem -> items.none { it.id == newItem.id } }.map { it.id })
         items = newItems
         notifyDataSetChanged()
     }
@@ -34,6 +38,33 @@ class WarehouseAdapter(
         holder.lastUpdated.text = "Обновлено: ${item.lastUpdated}"
         holder.editButton.setOnClickListener { onEditClick(item) }
         holder.deleteButton.setOnClickListener { onDeleteClick(item) }
+        if (pendingAnimationIds.remove(item.id)) {
+            CardAnimations.show(holder.itemView)
+        }
+    }
+
+
+    fun animateDelete(value: Warehouse, recyclerView: RecyclerView, onRemoved: () -> Unit) {
+        val position = items.indexOfFirst { it.id == value.id }
+        if (position < 0) {
+            onRemoved()
+            return
+        }
+        val finish = {
+            val currentPosition = items.indexOfFirst { it.id == value.id }
+            if (currentPosition >= 0) {
+                items = items.toMutableList().also { it.removeAt(currentPosition) }
+                notifyItemRemoved(currentPosition)
+            }
+            onRemoved()
+        }
+        val holder = recyclerView.findViewHolderForAdapterPosition(position)
+        if (holder == null) finish() else CardAnimations.hide(holder.itemView, finish)
+    }
+
+    override fun onViewRecycled(holder: WarehouseViewHolder) {
+        CardAnimations.reset(holder.itemView)
+        super.onViewRecycled(holder)
     }
 
     override fun getItemCount(): Int = items.size
