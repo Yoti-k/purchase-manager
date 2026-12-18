@@ -21,8 +21,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/item_product_default"
-        android:textSize="20sp"
-        android:textStyle="bold"
+        style="@style/TextAppearance.PurchaseManager.CardTitle"
         android:textColor="#222222" />
 
     <TextView
@@ -30,7 +29,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/product_details_default"
-        android:textSize="14sp"
+        style="@style/TextAppearance.PurchaseManager.Body"
         android:layout_marginTop="6dp" />
 
     <LinearLayout
