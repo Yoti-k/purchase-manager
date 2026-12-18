@@ -24,6 +24,8 @@
         android:background="@color/navigation_background"
         app:itemIconTint="@color/navigation_tint"
         app:itemTextColor="@color/navigation_tint"
+        app:itemTextAppearanceActive="@style/TextAppearance.PurchaseManager.Navigation"
+        app:itemTextAppearanceInactive="@style/TextAppearance.PurchaseManager.Navigation"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_navigation_menu"
         app:layout_constraintBottom_toBottomOf="parent"
