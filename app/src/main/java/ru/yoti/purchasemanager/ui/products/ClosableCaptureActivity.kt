@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import com.journeyapps.barcodescanner.CaptureActivity
+import ru.yoti.purchasemanager.R
 
 /**
  * Экран сканирования с отдельной видимой кнопкой закрытия.
