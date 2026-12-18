@@ -12,20 +12,21 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/warehouse_product_default"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        style="@style/TextAppearance.PurchaseManager.CardTitle" />
 
     <TextView
         android:id="@+id/warehouse_quantity"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/warehouse_quantity_default" />
+        android:text="@string/warehouse_quantity_default"
+        style="@style/TextAppearance.PurchaseManager.Body" />
 
     <TextView
         android:id="@+id/warehouse_last_updated"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/warehouse_updated_default" />
+        android:text="@string/warehouse_updated_default"
+        style="@style/TextAppearance.PurchaseManager.Body" />
 
     <LinearLayout
         android:layout_width="match_parent"
