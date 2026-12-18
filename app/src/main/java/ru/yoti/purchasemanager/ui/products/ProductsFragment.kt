@@ -1,43 +1,64 @@
 package ru.yoti.purchasemanager.ui.products
 
+import android.app.DatePickerDialog
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
-import com.google.zxing.integration.android.IntentIntegrator
-import com.google.zxing.integration.android.IntentResult
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.app.DatePickerDialog
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.zxing.integration.android.IntentIntegrator
+import com.google.zxing.integration.android.IntentResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 import ru.yoti.purchasemanager.R
 import ru.yoti.purchasemanager.data.local.database.AppDatabase
 import ru.yoti.purchasemanager.data.local.entity.Product
 import ru.yoti.purchasemanager.data.remote.ProductGuruApi
 import ru.yoti.purchasemanager.data.remote.ProductLookupResult
 import ru.yoti.purchasemanager.notifications.ExpirationNotificationHelper
-import ru.yoti.purchasemanager.ui.products.ClosableCaptureActivity
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 class ProductsFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var productAdapter: ProductAdapter
     private var barcodeFieldForScan: EditText? = null
     private var activeProductForm: View? = null
+    private var pendingCameraFile: File? = null
+
+    private val photoPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) saveSelectedPhoto(uri)
+    }
+
+    private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        val file = pendingCameraFile
+        if (success && file != null && file.exists()) {
+            showPhotoInForm(file.absolutePath)
+        } else if (!success) {
+            Toast.makeText(requireContext(), "Съёмка отменена", Toast.LENGTH_SHORT).show()
+        }
+        pendingCameraFile = null
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val view = inflater.inflate(R.layout.fragment_products, container, false)
@@ -82,35 +103,28 @@ class ProductsFragment : Fragment() {
 
         val lookupButton = form.findViewById<Button>(R.id.lookup_product_button)
         val apiStatus = form.findViewById<TextView>(R.id.product_api_status)
-        lookupButton.setOnClickListener {
-            searchProductByBarcode(form, lookupButton, apiStatus)
-        }
+        lookupButton.setOnClickListener { searchProductByBarcode(form, lookupButton, apiStatus) }
 
         form.findViewById<EditText>(R.id.edit_product_category).setText(product?.category.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_manufacturer).setText(product?.manufacturer.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_description).setText(product?.description.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_price).setText(product?.price?.toString().orEmpty())
         form.findViewById<EditText>(R.id.edit_product_quantity).setText(product?.quantity?.toString().orEmpty())
+
         val expirationDateField = form.findViewById<EditText>(R.id.edit_product_expiration_date)
         expirationDateField.setText(product?.expirationDate.orEmpty())
         expirationDateField.setOnClickListener {
             val calendar = Calendar.getInstance()
             val currentDate = expirationDateField.text.toString().trim()
-
-            // Если у товара уже указана дата, открываем календарь на ней.
             if (currentDate.isNotBlank()) {
                 try {
                     val formatter = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
                     formatter.isLenient = false
-                    val parsedDate = formatter.parse(currentDate)
-                    if (parsedDate != null) {
-                        calendar.time = parsedDate
-                    }
+                    formatter.parse(currentDate)?.let { calendar.time = it }
                 } catch (_: Exception) {
-                    // Если дата введена в старом или неверном формате, используем текущую.
+                    // При неверной дате открываем календарь на сегодняшнем числе.
                 }
             }
-
             DatePickerDialog(
                 requireContext(),
                 { _, year, month, dayOfMonth ->
@@ -123,15 +137,71 @@ class ProductsFragment : Fragment() {
                 calendar.get(Calendar.DAY_OF_MONTH)
             ).show()
         }
+
         form.findViewById<EditText>(R.id.edit_product_photo).setText(product?.photoPath.orEmpty())
+        form.findViewById<Button>(R.id.take_product_photo_button).setOnClickListener { openCamera() }
+        form.findViewById<Button>(R.id.select_product_photo_button).setOnClickListener {
+            photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+        product?.photoPath?.takeIf { it.isNotBlank() }?.let { showPhotoInForm(it) }
+
         form.findViewById<EditText>(R.id.edit_product_min_stock).setText(product?.minStock?.toString() ?: "0")
         return form
     }
 
-    private fun searchProductByBarcode(form: View, button: Button, status: TextView) {
-        val barcode = form.findViewById<EditText>(R.id.edit_product_barcode)
-            .text.toString().trim()
+    private fun openCamera() {
+        try {
+            val directory = File(requireContext().filesDir, "product_photos")
+            if (!directory.exists()) directory.mkdirs()
+            val photoFile = File(directory, "product_${System.currentTimeMillis()}.jpg")
+            pendingCameraFile = photoFile
+            val photoUri = FileProvider.getUriForFile(
+                requireContext(),
+                "ru.yoti.purchasemanager.fileprovider",
+                photoFile
+            )
+            takePhoto.launch(photoUri)
+        } catch (exception: Exception) {
+            Toast.makeText(requireContext(), "Не удалось открыть камеру: ${exception.localizedMessage}", Toast.LENGTH_LONG).show()
+        }
+    }
 
+    private fun saveSelectedPhoto(uri: Uri) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val savedPath = withContext(Dispatchers.IO) {
+                    val directory = File(requireContext().filesDir, "product_photos")
+                    if (!directory.exists()) directory.mkdirs()
+                    val destination = File(directory, "product_${System.currentTimeMillis()}.jpg")
+                    requireContext().contentResolver.openInputStream(uri).use { input ->
+                        if (input == null) throw IllegalStateException("Не удалось прочитать выбранное изображение")
+                        destination.outputStream().use { output -> input.copyTo(output) }
+                    }
+                    destination.absolutePath
+                }
+                showPhotoInForm(savedPath)
+            } catch (exception: Exception) {
+                Toast.makeText(requireContext(), "Не удалось сохранить фото: ${exception.localizedMessage}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun showPhotoInForm(path: String) {
+        val form = activeProductForm ?: return
+        val preview = form.findViewById<ImageView>(R.id.product_photo_preview)
+        val file = File(path)
+        if (file.exists()) {
+            val bitmap = BitmapFactory.decodeFile(file.absolutePath)
+            if (bitmap != null) {
+                preview.setImageBitmap(bitmap)
+                preview.scaleType = ImageView.ScaleType.CENTER_CROP
+                form.findViewById<EditText>(R.id.edit_product_photo).setText(file.absolutePath)
+            }
+        }
+    }
+
+    private fun searchProductByBarcode(form: View, button: Button, status: TextView) {
+        val barcode = form.findViewById<EditText>(R.id.edit_product_barcode).text.toString().trim()
         if (barcode.isBlank()) {
             status.visibility = View.VISIBLE
             status.setTextColor(Color.RED)
@@ -145,32 +215,18 @@ class ProductsFragment : Fragment() {
             status.setTextColor(Color.DKGRAY)
             status.text = "Ищем штрих-код $barcode в каталоге ProductGuru..."
             try {
-                val result = withContext(Dispatchers.IO) {
-                    ProductGuruApi.findProduct(barcode)
-                }
-
+                val result = withContext(Dispatchers.IO) { ProductGuruApi.findProduct(barcode) }
                 when (result) {
                     is ProductLookupResult.Found -> {
                         val apiProduct = result.product
-                        if (apiProduct.name.isNotBlank()) {
-                            form.findViewById<EditText>(R.id.edit_product_name).setText(apiProduct.name)
-                        }
-                        if (apiProduct.category.isNotBlank()) {
-                            form.findViewById<EditText>(R.id.edit_product_category).setText(apiProduct.category)
-                        }
-                        if (apiProduct.manufacturer.isNotBlank()) {
-                            form.findViewById<EditText>(R.id.edit_product_manufacturer).setText(apiProduct.manufacturer)
-                        }
-                        if (apiProduct.description.isNotBlank()) {
-                            form.findViewById<EditText>(R.id.edit_product_description).setText(apiProduct.description)
-                        }
-                        if (apiProduct.photoUrl.isNotBlank()) {
-                            form.findViewById<EditText>(R.id.edit_product_photo).setText(apiProduct.photoUrl)
-                        }
+                        if (apiProduct.name.isNotBlank()) form.findViewById<EditText>(R.id.edit_product_name).setText(apiProduct.name)
+                        if (apiProduct.category.isNotBlank()) form.findViewById<EditText>(R.id.edit_product_category).setText(apiProduct.category)
+                        if (apiProduct.manufacturer.isNotBlank()) form.findViewById<EditText>(R.id.edit_product_manufacturer).setText(apiProduct.manufacturer)
+                        if (apiProduct.description.isNotBlank()) form.findViewById<EditText>(R.id.edit_product_description).setText(apiProduct.description)
+                        if (apiProduct.photoUrl.isNotBlank()) form.findViewById<EditText>(R.id.edit_product_photo).setText(apiProduct.photoUrl)
                         status.setTextColor(Color.rgb(27, 120, 55))
                         status.text = "Товар найден в ProductGuru. Данные подставлены в форму. Проверьте категорию, цену, количество и срок годности."
                     }
-
                     ProductLookupResult.NotFound -> {
                         status.setTextColor(Color.RED)
                         status.text = "В каталоге ProductGuru товар с таким штрих-кодом не найден. Можно заполнить карточку вручную."
@@ -180,7 +236,7 @@ class ProductsFragment : Fragment() {
                 throw exception
             } catch (exception: IllegalArgumentException) {
                 status.setTextColor(Color.RED)
-                status.text = exception.message ?: "Проверьте штрих-код EAN-13."
+                status.text = exception.message ?: "Проверьте штрих-код."
             } catch (exception: Exception) {
                 status.setTextColor(Color.RED)
                 val details = exception.localizedMessage?.takeIf { it.isNotBlank() } ?: exception.javaClass.simpleName
@@ -251,7 +307,6 @@ class ProductsFragment : Fragment() {
                         if (product == null) dao.insertProduct(value) else dao.updateProduct(value)
                     }
                     loadProducts()
-                    // Проверяем сроки сразу после сохранения, не ожидая суточного таймера.
                     ExpirationNotificationHelper.scheduleExpirationCheckNow(context)
                     Toast.makeText(requireContext(), if (product == null) "Товар добавлен" else "Товар обновлён", Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
@@ -269,13 +324,12 @@ class ProductsFragment : Fragment() {
             if (result.contents != null) {
                 barcodeFieldForScan?.setText(result.contents)
                 Toast.makeText(requireContext(), "Штрих-код считан. Ищем товар...", Toast.LENGTH_SHORT).show()
-
-                // После сканирования сразу выполняем поиск; отдельное нажатие не требуется.
-                val form = activeProductForm
-                if (form != null) {
-                    val lookupButton = form.findViewById<Button>(R.id.lookup_product_button)
-                    val status = form.findViewById<TextView>(R.id.product_api_status)
-                    searchProductByBarcode(form, lookupButton, status)
+                activeProductForm?.let { form ->
+                    searchProductByBarcode(
+                        form,
+                        form.findViewById(R.id.lookup_product_button),
+                        form.findViewById(R.id.product_api_status)
+                    )
                 }
             } else {
                 Toast.makeText(requireContext(), "Сканирование отменено", Toast.LENGTH_SHORT).show()

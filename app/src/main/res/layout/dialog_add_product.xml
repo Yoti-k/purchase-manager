@@ -28,7 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="8dp"
-            android:text="Введите или отсканируйте обычный штрих-код EAN-13. Приложение попробует найти карточку товара в российском каталоге uniPIM."
+            android:text="Введите или отсканируйте штрих-код EAN-13. Поиск выполняется через ProductGuru."
             android:textSize="13sp" />
 
         <EditText
@@ -109,12 +109,41 @@
             android:drawableEnd="@android:drawable/ic_menu_my_calendar"
             android:drawablePadding="8dp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Фотография товара"
+            android:textStyle="bold"
+            android:paddingTop="16dp"
+            android:paddingBottom="8dp" />
+
+        <ImageView
+            android:id="@+id/product_photo_preview"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:scaleType="centerCrop"
+            android:background="#EEEEEE"
+            android:contentDescription="Предпросмотр фотографии товара"
+            android:src="@android:drawable/ic_menu_camera" />
+
+        <Button
+            android:id="@+id/take_product_photo_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Сделать фото камерой" />
+
+        <Button
+            android:id="@+id/select_product_photo_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Выбрать из галереи" />
+
         <EditText
             android:id="@+id/edit_product_photo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Путь к фото (необязательно)"
-            android:inputType="text" />
+            android:hint="Путь к фотографии"
+            android:visibility="gone" />
 
         <EditText
             android:id="@+id/edit_product_min_stock"
@@ -122,5 +151,6 @@
             android:layout_height="wrap_content"
             android:hint="Минимальный остаток"
             android:inputType="number" />
+
     </LinearLayout>
 </ScrollView>
