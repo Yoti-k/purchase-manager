@@ -53,12 +53,12 @@ class ProductAdapter(
         val product = products[position]
         holder.name.text = product.name
         holder.details.text =
-            "Артикул: ${product.article.ifBlank { "—" }} | ШК: ${product.barcode.ifBlank { "—" }}\\n" +
-            "Категория: ${product.category}\\n" +
-            "Производитель: ${product.manufacturer.ifBlank { "—" }}\\n" +
-            "Описание: ${product.description.ifBlank { "—" }}\\n" +
-            "Цена: ${product.price} руб. | Количество: ${product.quantity}\\n" +
-            "Срок годности: ${product.expirationDate.ifBlank { "—" }}\\n" +
+            "Артикул: ${product.article.ifBlank { "—" }} | ШК: ${product.barcode.ifBlank { "—" }}\n" +
+            "Категория: ${product.category}\n" +
+            "Производитель: ${product.manufacturer.ifBlank { "—" }}\n" +
+            "Описание: ${product.description.ifBlank { "—" }}\n" +
+            "Цена: ${product.price} руб. | Количество: ${product.quantity}\n" +
+            "Срок годности: ${product.expirationDate.ifBlank { "—" }}\n" +
             "Минимальный остаток: ${product.minStock}"
 
         val photoFile = product.photoPath.takeIf { it.isNotBlank() }?.let { File(it) }
