@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 import ru.yoti.purchasemanager.R
 import ru.yoti.purchasemanager.data.local.database.AppDatabase
 import ru.yoti.purchasemanager.data.local.entity.Product
-import ru.yoti.purchasemanager.data.remote.UniPimApi
+import ru.yoti.purchasemanager.data.remote.ProductGuruApi
 import ru.yoti.purchasemanager.data.remote.ProductLookupResult
 import ru.yoti.purchasemanager.notifications.ExpirationNotificationHelper
 import ru.yoti.purchasemanager.ui.products.ClosableCaptureActivity
@@ -108,10 +108,10 @@ class ProductsFragment : Fragment() {
             button.isEnabled = false
             status.visibility = View.VISIBLE
             status.setTextColor(Color.DKGRAY)
-            status.text = "Ищем штрих-код $barcode в российском каталоге uniPIM..."
+            status.text = "Ищем штрих-код $barcode в каталоге ProductGuru..."
             try {
                 val result = withContext(Dispatchers.IO) {
-                    UniPimApi.findProduct(barcode)
+                    ProductGuruApi.findProduct(barcode)
                 }
 
                 when (result) {
@@ -133,12 +133,12 @@ class ProductsFragment : Fragment() {
                             form.findViewById<EditText>(R.id.edit_product_photo).setText(apiProduct.photoUrl)
                         }
                         status.setTextColor(Color.rgb(27, 120, 55))
-                        status.text = "Товар найден в uniPIM. Данные подставлены в форму. Проверьте категорию, цену, количество и срок годности."
+                        status.text = "Товар найден в ProductGuru. Данные подставлены в форму. Проверьте категорию, цену, количество и срок годности."
                     }
 
                     ProductLookupResult.NotFound -> {
                         status.setTextColor(Color.RED)
-                        status.text = "В каталоге uniPIM товар с таким штрих-кодом не найден. Можно заполнить карточку вручную."
+                        status.text = "В каталоге ProductGuru товар с таким штрих-кодом не найден. Можно заполнить карточку вручную."
                     }
                 }
             } catch (exception: CancellationException) {
@@ -149,7 +149,7 @@ class ProductsFragment : Fragment() {
             } catch (exception: Exception) {
                 status.setTextColor(Color.RED)
                 val details = exception.localizedMessage?.takeIf { it.isNotBlank() } ?: exception.javaClass.simpleName
-                status.text = "Ошибка uniPIM: $details"
+                status.text = "Ошибка ProductGuru: $details"
             } finally {
                 button.isEnabled = true
             }
