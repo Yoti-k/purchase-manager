@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.app.DatePickerDialog
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -21,6 +22,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 import ru.yoti.purchasemanager.R
 import ru.yoti.purchasemanager.data.local.database.AppDatabase
 import ru.yoti.purchasemanager.data.local.entity.Product
@@ -87,7 +91,38 @@ class ProductsFragment : Fragment() {
         form.findViewById<EditText>(R.id.edit_product_description).setText(product?.description.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_price).setText(product?.price?.toString().orEmpty())
         form.findViewById<EditText>(R.id.edit_product_quantity).setText(product?.quantity?.toString().orEmpty())
-        form.findViewById<EditText>(R.id.edit_product_expiration_date).setText(product?.expirationDate.orEmpty())
+        val expirationDateField = form.findViewById<EditText>(R.id.edit_product_expiration_date)
+        expirationDateField.setText(product?.expirationDate.orEmpty())
+        expirationDateField.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            val currentDate = expirationDateField.text.toString().trim()
+
+            // Если у товара уже указана дата, открываем календарь на ней.
+            if (currentDate.isNotBlank()) {
+                try {
+                    val formatter = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+                    formatter.isLenient = false
+                    val parsedDate = formatter.parse(currentDate)
+                    if (parsedDate != null) {
+                        calendar.time = parsedDate
+                    }
+                } catch (_: Exception) {
+                    // Если дата введена в старом или неверном формате, используем текущую.
+                }
+            }
+
+            DatePickerDialog(
+                requireContext(),
+                { _, year, month, dayOfMonth ->
+                    expirationDateField.setText(
+                        String.format(Locale.getDefault(), "%02d.%02d.%04d", dayOfMonth, month + 1, year)
+                    )
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+            ).show()
+        }
         form.findViewById<EditText>(R.id.edit_product_photo).setText(product?.photoPath.orEmpty())
         form.findViewById<EditText>(R.id.edit_product_min_stock).setText(product?.minStock?.toString() ?: "0")
         return form
