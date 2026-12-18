@@ -9,8 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/my_purchases"
-        android:textSize="24sp"
-        android:textStyle="bold"
+        style="@style/TextAppearance.PurchaseManager.ScreenTitle"
         android:layout_marginBottom="12dp" />
 
     <Button
