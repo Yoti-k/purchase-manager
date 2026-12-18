@@ -11,7 +11,7 @@
         android:id="@+id/warehouse_product_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Название товара"
+        android:text="@string/warehouse_product_default"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -19,13 +19,13 @@
         android:id="@+id/warehouse_quantity"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Количество: 0" />
+        android:text="@string/warehouse_quantity_default" />
 
     <TextView
         android:id="@+id/warehouse_last_updated"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Обновлено: —" />
+        android:text="@string/warehouse_updated_default" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -37,13 +37,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Изменить" />
+            android:text="@string/edit_item" />
 
         <Button
             android:id="@+id/delete_warehouse_button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Удалить" />
+            android:text="@string/delete_item" />
     </LinearLayout>
 </LinearLayout>

@@ -14,41 +14,41 @@
             android:id="@+id/edit_product_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Наименование товара"
+            android:hint="@string/product_name_hint"
             android:inputType="textCapSentences" />
 
         <EditText
             android:id="@+id/edit_product_article"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Артикул"
+            android:hint="@string/product_article_hint"
             android:inputType="text" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="8dp"
-            android:text="Введите или отсканируйте штрих-код EAN-13. Поиск выполняется через ProductGuru."
+            android:text="@string/barcode_help"
             android:textSize="13sp" />
 
         <EditText
             android:id="@+id/edit_product_barcode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Штрих-код"
+            android:hint="@string/barcode_hint"
             android:inputType="number" />
 
         <Button
             android:id="@+id/scan_product_barcode_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Сканировать штрих-код камерой" />
+            android:text="@string/scan_barcode" />
 
         <Button
             android:id="@+id/lookup_product_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Найти товар по штрих-коду" />
+            android:text="@string/lookup_barcode" />
 
         <TextView
             android:id="@+id/product_api_status"
@@ -64,21 +64,21 @@
             android:id="@+id/edit_product_category"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Категория"
+            android:hint="@string/category_hint"
             android:inputType="textCapSentences" />
 
         <EditText
             android:id="@+id/edit_product_manufacturer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Производитель"
+            android:hint="@string/manufacturer_hint"
             android:inputType="textCapSentences" />
 
         <EditText
             android:id="@+id/edit_product_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Описание"
+            android:hint="@string/description_hint"
             android:inputType="textCapSentences|textMultiLine"
             android:minLines="2" />
 
@@ -86,21 +86,21 @@
             android:id="@+id/edit_product_price"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Цена за единицу"
+            android:hint="@string/unit_price_hint"
             android:inputType="numberDecimal" />
 
         <EditText
             android:id="@+id/edit_product_quantity"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Количество"
+            android:hint="@string/quantity_hint"
             android:inputType="number" />
 
         <EditText
             android:id="@+id/edit_product_expiration_date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Срок годности (дд.мм.гггг)"
+            android:hint="@string/expiration_date_hint"
             android:inputType="none"
             android:focusable="false"
             android:focusableInTouchMode="false"
@@ -112,7 +112,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Фотография товара"
+            android:text="@string/product_photo_title"
             android:textStyle="bold"
             android:paddingTop="16dp"
             android:paddingBottom="8dp" />
@@ -123,40 +123,40 @@
             android:layout_height="180dp"
             android:scaleType="centerCrop"
             android:background="#EEEEEE"
-            android:contentDescription="Предпросмотр фотографии товара"
+            android:contentDescription="@string/product_photo_preview"
             android:src="@android:drawable/ic_menu_camera" />
 
         <Button
             android:id="@+id/take_product_photo_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Сделать фото камерой" />
+            android:text="@string/take_photo" />
 
         <Button
             android:id="@+id/select_product_photo_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Изменить фото / выбрать из галереи" />
+            android:text="@string/change_photo" />
 
         <Button
             android:id="@+id/remove_product_photo_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Удалить фото"
+            android:text="@string/remove_photo"
             android:enabled="false" />
 
         <EditText
             android:id="@+id/edit_product_photo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Путь к фотографии"
+            android:hint="@string/photo_path_hint"
             android:visibility="gone" />
 
         <EditText
             android:id="@+id/edit_product_min_stock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Минимальный остаток"
+            android:hint="@string/min_stock_hint"
             android:inputType="number" />
 
     </LinearLayout>

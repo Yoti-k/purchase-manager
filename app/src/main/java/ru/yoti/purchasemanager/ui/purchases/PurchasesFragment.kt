@@ -52,8 +52,8 @@ class PurchasesFragment : Fragment() {
         field(R.id.edit_purchase_status).setText(purchase?.status.orEmpty())
 
         val dialog = AlertDialog.Builder(requireContext())
-            .setTitle(if (purchase == null) "Новая закупка" else "Редактирование закупки")
-            .setView(form).setNegativeButton("Отмена", null).setPositiveButton("Сохранить", null).create()
+            .setTitle(if (purchase == null) getString(R.string.add_purchase_title) else getString(R.string.edit_purchase_title))
+            .setView(form).setNegativeButton(getString(R.string.cancel), null).setPositiveButton(getString(R.string.save), null).create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val product = field(R.id.edit_purchase_product).text.toString().trim()
@@ -63,11 +63,11 @@ class PurchasesFragment : Fragment() {
                 val unitPrice = field(R.id.edit_purchase_unit_price).text.toString().trim().replace(',', '.').toDoubleOrNull()
                 val total = field(R.id.edit_purchase_total_price).text.toString().trim().replace(',', '.').toDoubleOrNull()
                 if (product.isBlank() || supplier.isBlank() || date.isBlank()) {
-                    Toast.makeText(requireContext(), "Заполните товар, поставщика и дату", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.purchase_required_fields), Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 if (quantity == null || quantity <= 0 || unitPrice == null || unitPrice < 0 || total == null || total < 0) {
-                    Toast.makeText(requireContext(), "Проверьте количество и цены", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.purchase_numeric_fields), Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 val value = Purchase(
@@ -95,7 +95,7 @@ class PurchasesFragment : Fragment() {
                 val dao = AppDatabase.getDatabase(requireContext()).purchaseDao()
                 if (editing) dao.updatePurchase(value) else dao.insertPurchase(value)
             }
-            Toast.makeText(requireContext(), if (editing) "Закупка обновлена" else "Закупка добавлена", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), if (editing) getString(R.string.purchase_updated) else getString(R.string.purchase_added), Toast.LENGTH_SHORT).show()
             loadPurchases()
         }
     }
@@ -108,9 +108,9 @@ class PurchasesFragment : Fragment() {
     }
 
     private fun showDeleteDialog(value: Purchase) {
-        AlertDialog.Builder(requireContext()).setTitle("Удаление закупки")
-            .setMessage("Удалить закупку товара «${value.productName}»?")
-            .setNegativeButton("Отмена", null).setPositiveButton("Удалить") { _, _ ->
+        AlertDialog.Builder(requireContext()).setTitle(getString(R.string.delete_purchase_title))
+            .setMessage(getString(R.string.confirm_delete_purchase, value.productName))
+            .setNegativeButton(getString(R.string.cancel), null).setPositiveButton(getString(R.string.delete)) { _, _ ->
                 adapter.animateDelete(value, recyclerView) {
                     viewLifecycleOwner.lifecycleScope.launch {
                         val appContext = requireContext().applicationContext

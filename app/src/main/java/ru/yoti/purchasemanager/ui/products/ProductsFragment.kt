@@ -52,7 +52,7 @@ class ProductsFragment : Fragment() {
             if (granted) {
                 launchCameraCapture()
             } else {
-                Toast.makeText(requireContext(), "Для съёмки необходимо разрешить доступ к камере", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), getString(R.string.camera_permission_required), Toast.LENGTH_LONG).show()
             }
         }
 
@@ -65,7 +65,7 @@ class ProductsFragment : Fragment() {
         if (success && file != null && file.exists()) {
             showPhotoInForm(file.absolutePath)
         } else if (!success) {
-            Toast.makeText(requireContext(), "Съёмка отменена", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.photo_capture_cancelled), Toast.LENGTH_SHORT).show()
         }
         pendingCameraFile = null
     }
@@ -105,7 +105,7 @@ class ProductsFragment : Fragment() {
             IntentIntegrator.forSupportFragment(this)
                 .setCaptureActivity(ClosableCaptureActivity::class.java)
                 .setDesiredBarcodeFormats(listOf("EAN_13"))
-                .setPrompt("Наведите камеру на обычный штрих-код EAN-13.")
+                .setPrompt(getString(R.string.scanner_prompt))
                 .setBeepEnabled(true)
                 .setOrientationLocked(false)
                 .initiateScan()
@@ -184,7 +184,7 @@ class ProductsFragment : Fragment() {
             )
             takePhoto.launch(photoUri)
         } catch (exception: Exception) {
-            Toast.makeText(requireContext(), "Не удалось открыть камеру: ${exception.localizedMessage}", Toast.LENGTH_LONG).show()
+            Toast.makeText(requireContext(), getString(R.string.camera_open_error, exception.localizedMessage.orEmpty()), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -197,14 +197,14 @@ class ProductsFragment : Fragment() {
                     if (!directory.exists()) directory.mkdirs()
                     val destination = File(directory, "product_${System.currentTimeMillis()}.jpg")
                     appContext.contentResolver.openInputStream(uri).use { input ->
-                        if (input == null) throw IllegalStateException("Не удалось прочитать выбранное изображение")
+                        if (input == null) throw IllegalStateException(appContext.getString(R.string.photo_read_error))
                         destination.outputStream().use { output -> input.copyTo(output) }
                     }
                     destination.absolutePath
                 }
                 showPhotoInForm(savedPath)
             } catch (exception: Exception) {
-                Toast.makeText(requireContext(), "Не удалось сохранить фото: ${exception.localizedMessage}", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), getString(R.string.photo_save_error, exception.localizedMessage.orEmpty()), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -239,17 +239,18 @@ class ProductsFragment : Fragment() {
         if (barcode.isBlank()) {
             status.visibility = View.VISIBLE
             status.setTextColor(Color.RED)
-            status.text = "Сначала отсканируйте штрих-код камерой или введите его вручную."
+            status.text = getString(R.string.barcode_enter_first)
             return
         }
 
+        val appContext = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
             button.isEnabled = false
             status.visibility = View.VISIBLE
             status.setTextColor(Color.DKGRAY)
-            status.text = "Ищем штрих-код $barcode в каталоге ProductGuru..."
+            status.text = getString(R.string.barcode_searching, barcode)
             try {
-                val result = withContext(Dispatchers.IO) { ProductGuruApi.findProduct(barcode) }
+                val result = withContext(Dispatchers.IO) { ProductGuruApi.findProduct(appContext, barcode) }
                 when (result) {
                     is ProductLookupResult.Found -> {
                         val apiProduct = result.product
@@ -259,22 +260,22 @@ class ProductsFragment : Fragment() {
                         if (apiProduct.description.isNotBlank()) form.findViewById<EditText>(R.id.edit_product_description).setText(apiProduct.description)
                         if (apiProduct.photoUrl.isNotBlank()) form.findViewById<EditText>(R.id.edit_product_photo).setText(apiProduct.photoUrl)
                         status.setTextColor(Color.rgb(27, 120, 55))
-                        status.text = "Товар найден в ProductGuru. Данные подставлены в форму. Проверьте категорию, цену, количество и срок годности."
+                        status.text = getString(R.string.productguru_found)
                     }
                     ProductLookupResult.NotFound -> {
                         status.setTextColor(Color.RED)
-                        status.text = "В каталоге ProductGuru товар с таким штрих-кодом не найден. Можно заполнить карточку вручную."
+                        status.text = getString(R.string.productguru_not_found)
                     }
                 }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: IllegalArgumentException) {
                 status.setTextColor(Color.RED)
-                status.text = exception.message ?: "Проверьте штрих-код."
+                status.text = exception.message ?: getString(R.string.barcode_check_error)
             } catch (exception: Exception) {
                 status.setTextColor(Color.RED)
-                val details = exception.localizedMessage?.takeIf { it.isNotBlank() } ?: exception.javaClass.simpleName
-                status.text = "Ошибка ProductGuru: $details"
+                val details = exception.localizedMessage?.takeIf { it.isNotBlank() } ?: getString(R.string.unexpected_error)
+                status.text = getString(R.string.productguru_error, details)
             } finally {
                 button.isEnabled = true
             }
@@ -289,11 +290,11 @@ class ProductsFragment : Fragment() {
         val quantity = value(R.id.edit_product_quantity).toIntOrNull()
         val minStock = value(R.id.edit_product_min_stock).toIntOrNull()
         if (name.isBlank() || category.isBlank()) {
-            Toast.makeText(requireContext(), "Заполните наименование и категорию", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.product_required_fields), Toast.LENGTH_SHORT).show()
             return null
         }
         if (price == null || price < 0 || quantity == null || quantity < 0 || minStock == null || minStock < 0) {
-            Toast.makeText(requireContext(), "Проверьте цену, количество и минимальный остаток", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.product_numeric_fields), Toast.LENGTH_SHORT).show()
             return null
         }
         return Product(
@@ -318,10 +319,10 @@ class ProductsFragment : Fragment() {
     private fun showProductDialog(product: Product?) {
         val form = createProductForm(product)
         val dialog = AlertDialog.Builder(requireContext())
-            .setTitle(if (product == null) "Добавление товара" else "Редактирование товара")
+            .setTitle(if (product == null) getString(R.string.add_product_title) else getString(R.string.edit_product_title))
             .setView(form)
-            .setPositiveButton("Сохранить", null)
-            .setNegativeButton("Отмена", null)
+            .setPositiveButton(getString(R.string.save), null)
+            .setNegativeButton(getString(R.string.cancel), null)
             .create()
 
         dialog.setOnDismissListener {
@@ -342,7 +343,7 @@ class ProductsFragment : Fragment() {
                     }
                     loadProducts()
                     ExpirationNotificationHelper.scheduleExpirationCheckNow(context)
-                    Toast.makeText(requireContext(), if (product == null) "Товар добавлен" else "Товар обновлён", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), if (product == null) getString(R.string.product_added) else getString(R.string.product_updated), Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
                 }
             }
@@ -357,7 +358,7 @@ class ProductsFragment : Fragment() {
         if (result != null) {
             if (result.contents != null) {
                 barcodeFieldForScan?.setText(result.contents)
-                Toast.makeText(requireContext(), "Штрих-код считан. Ищем товар...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.barcode_scanned), Toast.LENGTH_SHORT).show()
                 activeProductForm?.let { form ->
                     searchProductByBarcode(
                         form,
@@ -366,15 +367,15 @@ class ProductsFragment : Fragment() {
                     )
                 }
             } else {
-                Toast.makeText(requireContext(), "Сканирование отменено", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.scan_cancelled), Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     private fun showDeleteConfirmation(product: Product) {
-        AlertDialog.Builder(requireContext()).setTitle("Удаление товара")
-            .setMessage("Удалить товар «${product.name}»?")
-            .setPositiveButton("Удалить") { _, _ ->
+        AlertDialog.Builder(requireContext()).setTitle(getString(R.string.delete_product_title))
+            .setMessage(getString(R.string.confirm_delete_product, product.name))
+            .setPositiveButton(getString(R.string.delete)) { _, _ ->
                 productAdapter.animateDelete(product, recyclerView) {
                     viewLifecycleOwner.lifecycleScope.launch {
                         val appContext = requireContext().applicationContext
@@ -384,6 +385,6 @@ class ProductsFragment : Fragment() {
                         loadProducts()
                     }
                 }
-            }.setNegativeButton("Отмена", null).show()
+            }.setNegativeButton(getString(R.string.cancel), null).show()
     }
 }

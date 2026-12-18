@@ -34,8 +34,8 @@ class WarehouseAdapter(
     override fun onBindViewHolder(holder: WarehouseViewHolder, position: Int) {
         val item = items[position]
         holder.productName.text = item.productName
-        holder.quantity.text = "Количество: ${item.quantity}"
-        holder.lastUpdated.text = "Обновлено: ${item.lastUpdated}"
+        holder.quantity.text = holder.itemView.context.getString(R.string.warehouse_quantity, item.quantity)
+        holder.lastUpdated.text = holder.itemView.context.getString(R.string.warehouse_last_updated, item.lastUpdated)
         holder.editButton.setOnClickListener { onEditClick(item) }
         holder.deleteButton.setOnClickListener { onDeleteClick(item) }
         if (pendingAnimationIds.remove(item.id)) {

@@ -3,10 +3,10 @@
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:padding="16dp" android:layout_marginBottom="10dp"
     android:background="@android:drawable/dialog_holo_light_frame">
-    <TextView android:id="@+id/purchase_product" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Товар" android:textSize="18sp" android:textStyle="bold" />
-    <TextView android:id="@+id/purchase_details" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Информация о закупке" android:layout_marginTop="6dp" android:layout_marginBottom="10dp" />
+    <TextView android:id="@+id/purchase_product" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/item_product_default" android:textSize="18sp" android:textStyle="bold" />
+    <TextView android:id="@+id/purchase_details" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/purchase_details_default" android:layout_marginTop="6dp" android:layout_marginBottom="10dp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <Button android:id="@+id/edit_purchase_button" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Изменить" />
-        <Button android:id="@+id/delete_purchase_button" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Удалить" />
+        <Button android:id="@+id/edit_purchase_button" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/edit_item" />
+        <Button android:id="@+id/delete_purchase_button" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/delete_item" />
     </LinearLayout>
 </LinearLayout>

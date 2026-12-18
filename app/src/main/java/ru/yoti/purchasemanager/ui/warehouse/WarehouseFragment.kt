@@ -75,10 +75,10 @@ class WarehouseFragment : Fragment() {
         }
 
         val dialog = AlertDialog.Builder(requireContext())
-            .setTitle(if (item == null) "Добавить остаток" else "Изменить остаток")
+            .setTitle(if (item == null) getString(R.string.add_warehouse_title) else getString(R.string.edit_warehouse_title))
             .setView(dialogView)
-            .setNegativeButton("Отмена", null)
-            .setPositiveButton(if (item == null) "Добавить" else "Сохранить", null)
+            .setNegativeButton(getString(R.string.cancel), null)
+            .setPositiveButton(if (item == null) getString(R.string.add) else getString(R.string.save), null)
             .create()
 
         dialog.setOnShowListener {
@@ -87,11 +87,11 @@ class WarehouseFragment : Fragment() {
                 val quantity = quantityInput.text.toString().toIntOrNull()
 
                 if (productName.isEmpty()) {
-                    productInput.error = "Введите название товара"
+                    productInput.error = getString(R.string.warehouse_product_required)
                     return@setOnClickListener
                 }
                 if (quantity == null || quantity < 0) {
-                    quantityInput.error = "Количество не может быть отрицательным"
+                    quantityInput.error = getString(R.string.warehouse_quantity_invalid)
                     return@setOnClickListener
                 }
 
@@ -119,7 +119,7 @@ class WarehouseFragment : Fragment() {
             }
             Toast.makeText(
                 requireContext(),
-                if (isEditing) "Остаток обновлён" else "Остаток добавлен",
+                if (isEditing) getString(R.string.warehouse_updated) else getString(R.string.warehouse_added),
                 Toast.LENGTH_SHORT
             ).show()
             loadItems()
@@ -128,10 +128,10 @@ class WarehouseFragment : Fragment() {
 
     private fun showDeleteDialog(item: Warehouse) {
         AlertDialog.Builder(requireContext())
-            .setTitle("Удаление записи")
-            .setMessage("Удалить остаток товара «${item.productName}»?")
-            .setNegativeButton("Отмена", null)
-            .setPositiveButton("Удалить") { _, _ -> deleteItem(item) }
+            .setTitle(getString(R.string.delete_warehouse_title))
+            .setMessage(getString(R.string.confirm_delete_warehouse, item.productName))
+            .setNegativeButton(getString(R.string.cancel), null)
+            .setPositiveButton(getString(R.string.delete)) { _, _ -> deleteItem(item) }
             .show()
     }
 
@@ -142,7 +142,7 @@ class WarehouseFragment : Fragment() {
                 withContext(Dispatchers.IO) {
                     AppDatabase.getDatabase(appContext).warehouseDao().deleteWarehouse(item)
                 }
-                Toast.makeText(requireContext(), "Запись удалена", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.warehouse_deleted), Toast.LENGTH_SHORT).show()
                 loadItems()
             }
         }

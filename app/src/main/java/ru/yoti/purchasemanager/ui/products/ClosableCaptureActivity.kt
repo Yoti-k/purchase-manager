@@ -18,8 +18,8 @@ class ClosableCaptureActivity : CaptureActivity() {
 
         val content = findViewById<ViewGroup>(android.R.id.content)
         val closeButton = Button(this).apply {
-            text = "Закрыть"
-            contentDescription = "Закрыть сканер штрих-кода"
+            text = getString(R.string.close_scanner)
+            contentDescription = getString(R.string.close_scanner_description)
             setOnClickListener {
                 setResult(Activity.RESULT_CANCELED)
                 finish()

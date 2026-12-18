@@ -46,14 +46,14 @@ class SuppliersFragment : Fragment() {
         field(R.id.edit_supplier_address).setText(supplier?.address.orEmpty())
         field(R.id.edit_supplier_rating).setText(supplier?.rating?.toString() ?: "0")
         val dialog = AlertDialog.Builder(requireContext())
-            .setTitle(if (supplier == null) "Добавить поставщика" else "Редактировать поставщика")
-            .setView(form).setPositiveButton("Сохранить", null).setNegativeButton("Отмена", null).create()
+            .setTitle(if (supplier == null) getString(R.string.add_supplier_title) else getString(R.string.edit_supplier_title))
+            .setView(form).setPositiveButton(getString(R.string.save), null).setNegativeButton(getString(R.string.cancel), null).create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val name = field(R.id.edit_supplier_name).text.toString().trim()
                 val rating = field(R.id.edit_supplier_rating).text.toString().trim().replace(',', '.').toDoubleOrNull()
-                if (name.isBlank()) { field(R.id.edit_supplier_name).error = "Введите название"; return@setOnClickListener }
-                if (rating == null || rating !in 0.0..5.0) { field(R.id.edit_supplier_rating).error = "Рейтинг должен быть от 0 до 5"; return@setOnClickListener }
+                if (name.isBlank()) { field(R.id.edit_supplier_name).error = getString(R.string.supplier_name_required); return@setOnClickListener }
+                if (rating == null || rating !in 0.0..5.0) { field(R.id.edit_supplier_rating).error = getString(R.string.supplier_rating_invalid); return@setOnClickListener }
                 val value = Supplier(
                     id = supplier?.id ?: 0,
                     name = name,
@@ -69,7 +69,7 @@ class SuppliersFragment : Fragment() {
                         if (supplier == null) dao.insertSupplier(value) else dao.updateSupplier(value)
                     }
                     loadSuppliers()
-                    Toast.makeText(requireContext(), if (supplier == null) "Поставщик добавлен" else "Поставщик обновлён", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), if (supplier == null) getString(R.string.supplier_added) else getString(R.string.supplier_updated), Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
                 }
             }
@@ -85,9 +85,9 @@ class SuppliersFragment : Fragment() {
     }
 
     private fun showDeleteDialog(supplier: Supplier) {
-        AlertDialog.Builder(requireContext()).setTitle("Удаление поставщика")
-            .setMessage("Удалить поставщика «${supplier.name}»?")
-            .setPositiveButton("Удалить") { _, _ ->
+        AlertDialog.Builder(requireContext()).setTitle(getString(R.string.delete_supplier_title))
+            .setMessage(getString(R.string.confirm_delete_supplier, supplier.name))
+            .setPositiveButton(getString(R.string.delete)) { _, _ ->
                 adapter.animateDelete(supplier, recyclerView) {
                     viewLifecycleOwner.lifecycleScope.launch {
                         val appContext = requireContext().applicationContext
@@ -95,6 +95,6 @@ class SuppliersFragment : Fragment() {
                         loadSuppliers()
                     }
                 }
-            }.setNegativeButton("Отмена", null).show()
+            }.setNegativeButton(getString(R.string.cancel), null).show()
     }
 }

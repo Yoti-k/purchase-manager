@@ -8,7 +8,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Мои закупки"
+        android:text="@string/my_purchases"
         android:textSize="24sp"
         android:textStyle="bold"
         android:layout_marginBottom="12dp" />
@@ -17,7 +17,7 @@
         android:id="@+id/add_purchase_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Добавить закупку" />
+        android:text="@string/add_purchase" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/purchases_recycler_view"

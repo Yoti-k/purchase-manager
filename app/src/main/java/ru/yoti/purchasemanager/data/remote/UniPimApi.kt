@@ -1,5 +1,8 @@
 package ru.yoti.purchasemanager.data.remote
 
+import android.content.Context
+import ru.yoti.purchasemanager.R
+
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -26,9 +29,9 @@ object ProductGuruApi {
 
     private const val API_URL = "https://myproduct.guru/lookup/"
 
-    fun findProduct(barcode: String): ProductLookupResult {
+    fun findProduct(context: Context, barcode: String): ProductLookupResult {
         if (!barcode.matches(Regex("(\\d{8}|\\d{13})"))) {
-            throw IllegalArgumentException("Введите корректный штрих-код EAN-8 или EAN-13.")
+            throw IllegalArgumentException(context.getString(R.string.api_barcode_invalid))
         }
 
         val connection = (URL("$API_URL$barcode.json").openConnection() as HttpURLConnection).apply {
@@ -52,13 +55,13 @@ object ProductGuruApi {
                 return ProductLookupResult.NotFound
             }
             if (responseCode == 400) {
-                throw IllegalArgumentException("Штрих-код некорректен. Проверьте цифры.")
+                throw IllegalArgumentException(context.getString(R.string.api_barcode_invalid))
             }
             if (responseCode == 429) {
-                throw IOException("Слишком много запросов к ProductGuru. Попробуйте позже.")
+                throw IOException(context.getString(R.string.api_too_many_requests))
             }
             if (responseCode !in 200..299) {
-                throw IOException("ProductGuru вернул ошибку HTTP $responseCode: $responseText")
+                throw IOException(context.getString(R.string.api_http_error, responseCode))
             }
 
             val json = JSONObject(responseText)

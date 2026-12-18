@@ -29,7 +29,7 @@ class SupplierAdapter(
     override fun onBindViewHolder(holder: SupplierViewHolder, position: Int) {
         val s = suppliers[position]
         holder.name.text = s.name
-        holder.details.text = "ИНН: ${s.inn.ifBlank { "—" }}\nТелефон: ${s.phone}\nEmail: ${s.email}\nАдрес: ${s.address}\nРейтинг: ${s.rating} / 5"
+        holder.details.text = holder.itemView.context.getString(R.string.supplier_details, s.inn.ifBlank { "—" }, s.phone, s.email, s.address, s.rating)
         holder.edit.setOnClickListener { onEditClick(s) }
         holder.delete.setOnClickListener { onDeleteClick(s) }
         if (pendingAnimationIds.remove(s.id)) {

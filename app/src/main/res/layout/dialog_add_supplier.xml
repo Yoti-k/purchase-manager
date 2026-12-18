@@ -8,11 +8,11 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="20dp">
-        <EditText android:id="@+id/edit_supplier_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Название поставщика" android:inputType="textCapSentences" />
-        <EditText android:id="@+id/edit_supplier_inn" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="ИНН" android:inputType="number" />
-        <EditText android:id="@+id/edit_supplier_phone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Телефон" android:inputType="phone" />
-        <EditText android:id="@+id/edit_supplier_email" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/edit_supplier_address" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Адрес" android:inputType="textPostalAddress" />
-        <EditText android:id="@+id/edit_supplier_rating" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Рейтинг (0–5)" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edit_supplier_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/supplier_name_hint" android:inputType="textCapSentences" />
+        <EditText android:id="@+id/edit_supplier_inn" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/supplier_inn_hint" android:inputType="number" />
+        <EditText android:id="@+id/edit_supplier_phone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/supplier_phone_hint" android:inputType="phone" />
+        <EditText android:id="@+id/edit_supplier_email" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/supplier_email_hint" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/edit_supplier_address" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/supplier_address_hint" android:inputType="textPostalAddress" />
+        <EditText android:id="@+id/edit_supplier_rating" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/supplier_rating_hint" android:inputType="numberDecimal" />
     </LinearLayout>
 </ScrollView>

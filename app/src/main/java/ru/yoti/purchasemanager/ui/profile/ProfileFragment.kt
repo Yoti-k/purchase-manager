@@ -45,7 +45,7 @@ class ProfileFragment : Fragment() {
                 .putBoolean(KEY_NOTIFICATIONS, notificationsSwitch.isChecked)
                 .apply()
 
-            Toast.makeText(requireContext(), "Настройки сохранены", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.profile_saved), Toast.LENGTH_SHORT).show()
         }
     }
 

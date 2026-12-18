@@ -8,14 +8,14 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="20dp">
-        <EditText android:id="@+id/edit_purchase_product" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Товар" android:inputType="textCapSentences" />
-        <EditText android:id="@+id/edit_purchase_supplier" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Поставщик" android:inputType="textCapSentences" />
-        <EditText android:id="@+id/edit_purchase_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Дата закупки (дд.мм.гггг)" android:inputType="text" />
-        <EditText android:id="@+id/edit_purchase_quantity" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Количество" android:inputType="number" />
-        <EditText android:id="@+id/edit_purchase_unit_price" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Цена за единицу" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edit_purchase_total_price" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Общая сумма" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edit_purchase_invoice_number" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Номер счёта" android:inputType="text" />
-        <EditText android:id="@+id/edit_purchase_delivery_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Дата поставки (дд.мм.гггг)" android:inputType="text" />
-        <EditText android:id="@+id/edit_purchase_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Статус (дополнительно)" android:inputType="textCapSentences" />
+        <EditText android:id="@+id/edit_purchase_product" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/purchase_product_hint" android:inputType="textCapSentences" />
+        <EditText android:id="@+id/edit_purchase_supplier" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/purchase_supplier_hint" android:inputType="textCapSentences" />
+        <EditText android:id="@+id/edit_purchase_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/purchase_date_hint" android:inputType="text" />
+        <EditText android:id="@+id/edit_purchase_quantity" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/quantity_hint" android:inputType="number" />
+        <EditText android:id="@+id/edit_purchase_unit_price" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/unit_price_hint" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edit_purchase_total_price" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/purchase_total_hint" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edit_purchase_invoice_number" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/invoice_number_hint" android:inputType="text" />
+        <EditText android:id="@+id/edit_purchase_delivery_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/delivery_date_hint" android:inputType="text" />
+        <EditText android:id="@+id/edit_purchase_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/purchase_status_hint" android:inputType="textCapSentences" />
     </LinearLayout>
 </ScrollView>

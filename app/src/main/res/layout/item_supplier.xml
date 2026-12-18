@@ -3,10 +3,10 @@
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:padding="16dp" android:layout_margin="8dp"
     android:background="@android:drawable/dialog_holo_light_frame">
-    <TextView android:id="@+id/supplier_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Поставщик" android:textSize="18sp" android:textStyle="bold" />
-    <TextView android:id="@+id/supplier_details" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Данные поставщика" android:layout_marginTop="6dp" />
+    <TextView android:id="@+id/supplier_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/supplier_default" android:textSize="18sp" android:textStyle="bold" />
+    <TextView android:id="@+id/supplier_details" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/supplier_details_default" android:layout_marginTop="6dp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="end" android:layout_marginTop="8dp">
-        <Button android:id="@+id/edit_supplier_button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Изменить" />
-        <Button android:id="@+id/delete_supplier_button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Удалить" />
+        <Button android:id="@+id/edit_supplier_button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/edit_item" />
+        <Button android:id="@+id/delete_supplier_button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/delete_item" />
     </LinearLayout>
 </LinearLayout>

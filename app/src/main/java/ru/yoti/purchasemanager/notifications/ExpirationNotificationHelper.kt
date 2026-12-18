@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
 object ExpirationNotificationHelper {
 
     const val CHANNEL_ID = "expiration_notifications"
-    private const val CHANNEL_NAME = "Сроки годности товаров"
+    
     private const val PERIODIC_WORK_NAME = "expiration_check_daily"
     private const val ONE_TIME_WORK_NAME = "expiration_check_on_start"
     private const val PRODUCT_CHANGE_WORK_NAME = "expiration_check_after_product_change"
@@ -31,10 +31,10 @@ object ExpirationNotificationHelper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                CHANNEL_NAME,
+                context.getString(R.string.expiration_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Оповещения о товарах с приближающимся сроком годности"
+                description = context.getString(R.string.expiration_channel_description)
             }
 
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -94,16 +94,16 @@ object ExpirationNotificationHelper {
         )
 
         val message = when (daysLeft) {
-            0L -> "Срок годности товара истекает сегодня"
-            1L -> "До окончания срока годности остался 1 день"
-            else -> "До окончания срока годности осталось $daysLeft дн."
+            0L -> context.getString(R.string.expiration_today)
+            1L -> context.getString(R.string.expiration_one_day)
+            else -> context.getString(R.string.expiration_days, daysLeft)
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(product.name)
             .setContentText(message)
-            .setStyle(NotificationCompat.BigTextStyle().bigText("$message. Проверьте остатки на складе."))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.expiration_body, message)))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

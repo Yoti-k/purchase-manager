@@ -28,8 +28,8 @@ class PurchaseAdapter(
     }
     override fun onBindViewHolder(holder: PurchaseViewHolder, position: Int) {
         val p = purchases[position]
-        holder.product.text = "Товар: ${p.productName}"
-        holder.details.text = "Поставщик: ${p.supplierName}\nДата закупки: ${p.date}\nКоличество: ${p.quantity}\nЦена за единицу: ${p.unitPrice} руб.\nОбщая сумма: ${p.totalPrice} руб.\nНомер счёта: ${p.invoiceNumber.ifBlank { "—" }}\nДата поставки: ${p.deliveryDate.ifBlank { "—" }}\nСтатус: ${p.status.ifBlank { "—" }}"
+        holder.product.text = holder.itemView.context.getString(R.string.purchase_product_line, p.productName)
+        holder.details.text = holder.itemView.context.getString(R.string.purchase_details, p.supplierName, p.date, p.quantity, p.unitPrice, p.totalPrice, p.invoiceNumber.ifBlank { "—" }, p.deliveryDate.ifBlank { "—" }, p.status.ifBlank { "—" })
         holder.edit.setOnClickListener { onEditClick(p) }
         holder.delete.setOnClickListener { onDeleteClick(p) }
         if (pendingAnimationIds.remove(p.id)) {

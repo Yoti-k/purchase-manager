@@ -53,14 +53,12 @@ class ProductAdapter(
     override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
         val product = products[position]
         holder.name.text = product.name
-        holder.details.text =
-            "Артикул: ${product.article.ifBlank { "—" }} | ШК: ${product.barcode.ifBlank { "—" }}\n" +
-            "Категория: ${product.category}\n" +
-            "Производитель: ${product.manufacturer.ifBlank { "—" }}\n" +
-            "Описание: ${product.description.ifBlank { "—" }}\n" +
-            "Цена: ${product.price} руб. | Количество: ${product.quantity}\n" +
-            "Срок годности: ${product.expirationDate.ifBlank { "—" }}\n" +
-            "Минимальный остаток: ${product.minStock}"
+        holder.details.text = holder.itemView.context.getString(
+            R.string.product_details,
+            product.article.ifBlank { "—" }, product.barcode.ifBlank { "—" }, product.category,
+            product.manufacturer.ifBlank { "—" }, product.description.ifBlank { "—" },
+            product.price, product.quantity, product.expirationDate.ifBlank { "—" }, product.minStock
+        )
 
         val photoFile = product.photoPath.takeIf { it.isNotBlank() }?.let { File(it) }
         val bitmap = if (photoFile?.exists() == true) BitmapFactory.decodeFile(photoFile.absolutePath) else null
